@@ -4,6 +4,7 @@ accessModifier: public
 namingStrategy: idiomatic
 typeOverrides:
   schemas:
+    FsGetMetadataResponse: FsGetMetadataResponseValue
     FunctionCallOutputContentItemInputAudioFunctionCallOutputContentItem: InputAudioContentItemValue
     ProviderSettingsPatchCustomGatewayProviderSettingsPatch: CustomGatewayProviderSettingsPatchValue
     ProviderSettingsPatchBedrockProviderSettingsPatch: BedrockProviderSettingsPatchValue

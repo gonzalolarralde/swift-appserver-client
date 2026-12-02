@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.173.0 — 2026-12-02
+
+- Verified all 484 experimental schema files exported by official
+  `@openai/codex@0.173.0` against clean public tag `rust-v0.173.0`, peeled
+  commit `fcff6f6317b59220fa4a928b10c8f75cc706960d`. One schema file was
+  added, ten changed, and none removed. Ordinary RPC mappings are unchanged.
+- Adds optional file sizes to `fs/getMetadata`, command/MCP hook `onFailure`
+  policies, a config-server gateway OAuth target, and the dedicated startup
+  OAuth handoff payload. The SDK includes that payload model but does not
+  orchestrate the separate `--startup-oauth` connection. Turn start/steer docs
+  clarify replacement, omission, and clearing of additional context.
+- `ThreadGuardianReviewResponse.assessment` is now required and non-null;
+  Swift response constructors must supply it. Upstream removes
+  `Config.client_search_provider` and `WebSearchProvider`; the Swift overlay
+  retains the deprecated field and enum for historical configuration.
+  A focused metadata override preserves the full `UInt64` range for
+  `sizeBytes`, including values above `Int64.max`, and keeps existing fields,
+  initializer arguments, and coding keys.
+- Passed idempotent generation, seven generator tests, the Swift library build,
+  all 54 Swift tests, diff checks, and exact CLI initialize, authenticated
+  account, usage, and empty thread-list smoke checks. Tests cover unsigned size
+  boundaries, absent/null sizes, hook policies, required Guardian assessments,
+  startup OAuth payloads, and historical search-provider data.
+  `Package.resolved` is unchanged and the temporary credential copy was removed.
+  Live startup OAuth, hook enforcement, Guardian execution, filesystem RPCs,
+  and turn listing were unexercised.
+
 ## 0.172.0 — 2026-11-24
 
 - Verified all 483 experimental schema files exported by official

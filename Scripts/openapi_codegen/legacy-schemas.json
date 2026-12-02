@@ -1,9 +1,15 @@
 {
-  "description": "Swift source-compatibility only. Historical normalized schemas from SDK 0.155.1 (rollback and Windows field), 0.157.1 (plugin models), 0.161.0 (namespace capability), 0.170.0 (clock request and project position), and 0.171.0 (session-end input history). Not part of the current upstream wire contract.",
+  "description": "Swift source-compatibility only. Historical normalized schemas from SDK 0.155.1 (rollback and Windows field), 0.157.1 (plugin models), 0.161.0 (namespace capability), 0.170.0 (clock request and project position), 0.171.0 (session-end input history), and 0.172.0 (client search provider). Not part of the current upstream wire contract.",
   "unionComponents": {
     "ThreadRealtimeItem": ["ThreadRealtimeItemSessionEndInputSavedThreadRealtimeItem"]
   },
   "components": {
+    "WebSearchProvider": {
+      "description": "Removed in Codex 0.173.0. Retained for historical client search-provider hints.",
+      "enum": ["standalone", "search_mcp"],
+      "type": "string",
+      "deprecated": true
+    },
     "ThreadRealtimeItemSessionEndInputSavedThreadRealtimeItem": {
       "properties": {
         "input": { "type": "string" },
@@ -527,6 +533,13 @@
     }
   },
   "properties": {
+    "Config": {
+      "client_search_provider": {
+        "$ref": "#/components/schemas/WebSearchProvider",
+        "deprecated": true,
+        "description": "Removed in Codex 0.173.0. Retained for historical configuration; current servers do not use this hint."
+      }
+    },
     "Project": {
       "position": {
         "format": "int64",

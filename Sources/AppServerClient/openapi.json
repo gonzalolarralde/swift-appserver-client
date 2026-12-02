@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Codex App Server Protocol",
-    "version": "0.172.0"
+    "version": "0.173.0"
   },
   "paths": {},
   "components": {
@@ -7385,7 +7385,7 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/AdditionalContextEntry"
             },
-            "description": "Optional client-provided context fragments keyed by an opaque source identifier.",
+            "description": "Client-provided context fragments keyed by an opaque source identifier. Omit this field or pass `null` to keep the current set. Pass a map to replace the set when the input is delivered, or `{}` to clear it. Clearing the set leaves previously recorded messages in the conversation history.",
             "type": "object"
           },
           "approvalPolicy": {
@@ -7613,7 +7613,7 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/AdditionalContextEntry"
             },
-            "description": "Optional client-provided context fragments keyed by an opaque source identifier.",
+            "description": "Client-provided context fragments keyed by an opaque source identifier. Omit this field or pass `null` to keep the current set. Pass a map to replace the set when the input is delivered, or `{}` to clear it. Clearing the set leaves previously recorded messages in the conversation history.",
             "type": "object"
           },
           "clientUserMessageId": {
@@ -8624,8 +8624,24 @@
         "title": "Account/gatewayOAuth/readRequest",
         "type": "object"
       },
+      "GatewayOAuthTarget": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "configServer"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "ConfigServerGatewayOAuthTarget",
+        "type": "object",
+        "description": "An explicit service to authorize instead of the selected model provider."
+      },
       "GatewayOAuthLoginParams": {
-        "description": "Authorize a configured provider without changing the default or any thread's provider.",
+        "description": "Authorize a configured service without changing the selected model provider.",
         "properties": {
           "deviceAuth": {
             "description": "Select device authorization when the server advertises support for it.",
@@ -8635,6 +8651,9 @@
             "description": "Defaults to the current provider when omitted.",
             "type": "string",
             "nullable": true
+          },
+          "target": {
+            "$ref": "#/components/schemas/GatewayOAuthTarget"
           }
         },
         "type": "object"
@@ -23901,6 +23920,27 @@
           }
         }
       },
+      "StartupGatewayOAuthChangedNotification": {
+        "description": "Browser handoff on the dedicated `--startup-oauth` connection.",
+        "properties": {
+          "authUrl": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/GatewayOAuthStatus"
+          },
+          "target": {
+            "$ref": "#/components/schemas/GatewayOAuthTarget"
+          }
+        },
+        "required": [
+          "authUrl",
+          "status",
+          "target"
+        ],
+        "title": "StartupGatewayOAuthChangedNotification",
+        "type": "object"
+      },
       "ReviewDecision": {
         "description": "User's decision in response to an ExecApprovalRequest.",
         "oneOf": [
@@ -24859,14 +24899,6 @@
         },
         "type": "object"
       },
-      "WebSearchProvider": {
-        "description": "Provider preference selected by the resolved model catalog entry.",
-        "enum": [
-          "standalone",
-          "search_mcp"
-        ],
-        "type": "string"
-      },
       "ComputerUseMacosConfig": {
         "properties": {
           "bundle_ids": {
@@ -25078,7 +25110,9 @@
             "$ref": "#/components/schemas/BrowserUseConfig"
           },
           "client_search_provider": {
-            "$ref": "#/components/schemas/WebSearchProvider"
+            "$ref": "#/components/schemas/WebSearchProvider",
+            "deprecated": true,
+            "description": "Removed in Codex 0.173.0. Retained for historical configuration; current servers do not use this hint."
           },
           "compact_prompt": {
             "type": "string",
@@ -25726,6 +25760,13 @@
         },
         "type": "object"
       },
+      "ConfiguredHookFailurePolicy": {
+        "enum": [
+          "continue",
+          "block"
+        ],
+        "type": "string"
+      },
       "ConfiguredHookHandlerCommandConfiguredHookHandler": {
         "properties": {
           "additionalContextLimit": {
@@ -25744,6 +25785,9 @@
           "commandWindows": {
             "type": "string",
             "nullable": true
+          },
+          "onFailure": {
+            "$ref": "#/components/schemas/ConfiguredHookFailurePolicy"
           },
           "statusMessage": {
             "type": "string",
@@ -25776,6 +25820,9 @@
           "input": {
             "additionalProperties": true,
             "type": "object"
+          },
+          "onFailure": {
+            "$ref": "#/components/schemas/ConfiguredHookFailurePolicy"
           },
           "server": {
             "type": "string"
@@ -26924,6 +26971,13 @@
             "description": "File modification time in Unix milliseconds when available, otherwise `0`.",
             "format": "int64",
             "type": "integer"
+          },
+          "sizeBytes": {
+            "description": "Size in bytes if the path resolves to a regular file, otherwise null. Older servers omit this field.",
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer",
+            "nullable": true
           }
         },
         "required": [
@@ -31364,6 +31418,7 @@
           }
         },
         "required": [
+          "assessment",
           "callId"
         ],
         "title": "ThreadGuardianReviewResponse",
@@ -32669,6 +32724,15 @@
         ],
         "title": "WindowsSandboxSetupStartResponse",
         "type": "object"
+      },
+      "WebSearchProvider": {
+        "description": "Removed in Codex 0.173.0. Retained for historical client search-provider hints.",
+        "enum": [
+          "standalone",
+          "search_mcp"
+        ],
+        "type": "string",
+        "deprecated": true
       },
       "ThreadRealtimeItemSessionEndInputSavedThreadRealtimeItem": {
         "properties": {

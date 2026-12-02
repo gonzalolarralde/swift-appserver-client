@@ -2,6 +2,17 @@ import Foundation
 import Testing
 @testable import AppServerClient
 
+@Test func removedClientSearchProviderIsOptionalAndRetainsHistoricalHints() throws {
+    let decoder = JSONDecoder()
+    let current = try decoder.decode(Components.Schemas.Config.self, from: Data("{}".utf8))
+    #expect(current.clientSearchProvider == nil)
+    let data = Data(#"{"client_search_provider":"search_mcp"}"#.utf8)
+    let historical = try decoder.decode(Components.Schemas.Config.self, from: data)
+    #expect(historical == .init(clientSearchProvider: .searchMcp))
+    #expect(try JSONSerialization.jsonObject(with: JSONEncoder().encode(historical)) as? NSDictionary ==
+        JSONSerialization.jsonObject(with: data) as? NSDictionary)
+}
+
 @Test func legacyClockRequestAndResponsePreserveTheirWirePayloads() throws {
     let request = AppServerModels.ServerRequest.CurrentTimeRead.build(
         id: .integer(7), params: .init(threadId: "thread-1")

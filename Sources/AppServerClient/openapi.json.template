@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Codex App Server Protocol",
-    "version": "0.172.0"
+    "version": "0.173.0"
   },
   "paths": {},
   "components": {
@@ -15,6 +15,9 @@
       },
       "ServerNotification": {
         "$ref": "./JSONSchema/ServerNotification.json"
+      },
+      "StartupGatewayOAuthChangedNotification": {
+        "$ref": "./JSONSchema/v2/StartupGatewayOAuthChangedNotification.json"
       }
     }
   }

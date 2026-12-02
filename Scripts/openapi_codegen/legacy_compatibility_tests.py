@@ -13,6 +13,7 @@ class LegacyCompatibilityTests(unittest.TestCase):
             "ClientRequest": {"oneOf": [], "discriminator": {"propertyName": "method", "mapping": {}}},
             "ServerRequest": {"oneOf": [], "discriminator": {"propertyName": "method", "mapping": {}}},
             "ThreadRealtimeItem": {"oneOf": [], "discriminator": {"propertyName": "type", "mapping": {}}},
+            "Config": {"properties": {}},
             "Project": {"properties": {}},
             "PluginSummary": {"properties": {"id": {"type": "string"}}},
             "ConfigRequirements": {"properties": {}},
@@ -34,12 +35,14 @@ class LegacyCompatibilityTests(unittest.TestCase):
             "sessionEndInputSaved": "#/components/schemas/ThreadRealtimeItemSessionEndInputSavedThreadRealtimeItem"
         })
         self.assertNotIn("required", schemas["Project"])
+        self.assertNotIn("required", schemas["Config"])
 
     def test_reintroduced_upstream_symbols_are_never_overridden(self):
         current = {name: {"type": "object", "description": "Current upstream contract"}
                    for name in self.legacy["components"]}
         current["PluginSummary"] = {"properties": {"extensions": {"type": "string"}}}
         current["Project"] = {"properties": {"position": {"type": "integer"}}, "required": ["position"]}
+        current["Config"] = {"properties": {"client_search_provider": {"type": "string"}}}
         schemas = self.document["components"]["schemas"]
         schemas.update(copy.deepcopy(current))
         retain_legacy_symbols(self.document)
