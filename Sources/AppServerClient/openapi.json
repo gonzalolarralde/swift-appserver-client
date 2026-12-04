@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Codex App Server Protocol",
-    "version": "0.173.0"
+    "version": "0.174.0"
   },
   "paths": {},
   "components": {
@@ -2560,6 +2560,13 @@
       },
       "ThreadDeleteParams": {
         "properties": {
+          "savedSideChatIds": {
+            "description": "Verified saved TUI side chats to include in the same deletion.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "threadId": {
             "type": "string"
           }
@@ -5811,20 +5818,108 @@
         "title": "Thread/items/readRequest",
         "type": "object"
       },
-      "ThreadGuardianReviewParams": {
-        "description": "Calling `thread/guardianReview` subscribes the connection to the thread. The subscription remains after the review completes, keeping the thread loaded until the client calls `thread/unsubscribe` or disconnects. Sequential calls on the same loaded thread can reuse Guardian history across direct reviews and live approvals. The reviewer keeps a separate conversation from the actor and follows the parent thread's normal persistence settings. A retry evaluates the final call again under the current policy.",
+      "GuardianRootEvidenceMessageUser": {
+        "additionalProperties": false,
         "properties": {
-          "threadId": {
+          "role": {
+            "enum": [
+              "user"
+            ],
+            "type": "string"
+          },
+          "text": {
             "type": "string"
           }
         },
         "required": [
-          "threadId"
+          "role",
+          "text"
+        ],
+        "type": "object"
+      },
+      "GuardianRootEvidenceMessageAssistant": {
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "enum": [
+              "assistant"
+            ],
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "text"
+        ],
+        "type": "object"
+      },
+      "GuardianRootEvidenceMessage": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/GuardianRootEvidenceMessageUser"
+          },
+          {
+            "$ref": "#/components/schemas/GuardianRootEvidenceMessageAssistant"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "role",
+          "mapping": {
+            "user": "#/components/schemas/GuardianRootEvidenceMessageUser",
+            "assistant": "#/components/schemas/GuardianRootEvidenceMessageAssistant"
+          }
+        }
+      },
+      "GuardianRootEvidence": {
+        "additionalProperties": false,
+        "description": "Parent evidence is scoped to this review. Inject the worker history with thread/inject_items.",
+        "properties": {
+          "messages": {
+            "description": "Bounded parent messages in recorded order.",
+            "items": {
+              "$ref": "#/components/schemas/GuardianRootEvidenceMessage"
+            },
+            "type": "array"
+          },
+          "missingAssistantContext": {
+            "type": "boolean"
+          },
+          "missingUserInstructions": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "messages",
+          "missingAssistantContext",
+          "missingUserInstructions"
+        ],
+        "type": "object"
+      },
+      "ThreadGuardianReviewParams": {
+        "description": "Calling `thread/guardianReview` subscribes the connection to the thread. The subscription remains after the review completes, keeping the thread loaded until the client calls `thread/unsubscribe` or disconnects. Sequential calls on the same loaded thread can reuse Guardian history across direct reviews and live approvals. The reviewer keeps a separate conversation from the actor and follows the parent thread's normal persistence settings. A retry evaluates the supplied call again under the current policy.",
+        "properties": {
+          "rootEvidence": {
+            "$ref": "#/components/schemas/GuardianRootEvidence"
+          },
+          "threadId": {
+            "type": "string"
+          },
+          "toolCall": {
+            "$ref": "#/components/schemas/ResponseItem",
+            "description": "A plaintext Responses API function_call or custom_tool_call to assess against the idle thread's history. The call is neither appended nor executed."
+          }
+        },
+        "required": [
+          "threadId",
+          "toolCall"
         ],
         "type": "object"
       },
       "ClientRequestThreadGuardianReviewRequest": {
-        "description": "Review the idle thread's final injected exec_command without executing it.",
+        "description": "Assess a supplied tool call against an idle thread's history without executing it.",
         "properties": {
           "id": {
             "$ref": "#/components/schemas/RequestId"
@@ -7845,46 +7940,6 @@
         ],
         "type": "string"
       },
-      "RealtimeVoice": {
-        "enum": [
-          "alloy",
-          "arbor",
-          "ash",
-          "aube",
-          "ballad",
-          "breeze",
-          "bubbie",
-          "cedar",
-          "coral",
-          "cove",
-          "echo",
-          "ember",
-          "haetsal",
-          "hanul",
-          "himari",
-          "juniper",
-          "leher",
-          "maple",
-          "marin",
-          "miko",
-          "neer",
-          "porto",
-          "rindo",
-          "rio",
-          "rivage",
-          "sage",
-          "selva",
-          "shimmer",
-          "sol",
-          "sonna",
-          "spruce",
-          "tinta",
-          "vale",
-          "verse",
-          "viola"
-        ],
-        "type": "string"
-      },
       "ThreadRealtimeStartParams": {
         "description": "EXPERIMENTAL - start a thread-scoped realtime session.",
         "properties": {
@@ -7949,7 +8004,7 @@
           },
           "outputModality": {
             "$ref": "#/components/schemas/RealtimeOutputModality",
-            "description": "Selects text or audio output for the realtime session. Transport and voice stay independent so clients can choose how they connect separately from what the model emits."
+            "description": "Selects text or audio output for the realtime session."
           },
           "prompt": {
             "type": "string",
@@ -7979,7 +8034,9 @@
             "$ref": "#/components/schemas/RealtimeConversationVersion"
           },
           "voice": {
-            "$ref": "#/components/schemas/RealtimeVoice"
+            "$ref": "#/components/schemas/RealtimeVoice",
+            "deprecated": true,
+            "description": "Removed in Codex 0.174.0. Select the account voice with account/voiceSettings/write instead. Retained for historical requests."
           },
           "voiceSessionId": {
             "description": "Client-generated identifier for the product voice session. This is distinct from `realtimeSessionId`.",
@@ -9649,6 +9706,11 @@
       },
       "ListMcpServerStatusParams": {
         "properties": {
+          "connectorId": {
+            "description": "Return only tools whose `_meta.connector_id` or `_meta.connectorId` equals this ID. Selected servers with no matching tools still appear on the page.",
+            "type": "string",
+            "nullable": true
+          },
           "cursor": {
             "description": "Opaque pagination cursor returned by a previous call.",
             "type": "string",
@@ -10668,6 +10730,64 @@
           "method"
         ],
         "title": "Account/usage/readRequest",
+        "type": "object"
+      },
+      "ClientRequestAccountVoiceSettingsReadRequest": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/RequestId"
+          },
+          "method": {
+            "enum": [
+              "account/voiceSettings/read"
+            ],
+            "title": "Account/voiceSettings/readRequestMethod",
+            "type": "string"
+          },
+          "params": {
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "method"
+        ],
+        "title": "Account/voiceSettings/readRequest",
+        "type": "object"
+      },
+      "AccountVoiceSettingsWriteParams": {
+        "properties": {
+          "voice": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "voice"
+        ],
+        "type": "object"
+      },
+      "ClientRequestAccountVoiceSettingsWriteRequest": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/RequestId"
+          },
+          "method": {
+            "enum": [
+              "account/voiceSettings/write"
+            ],
+            "title": "Account/voiceSettings/writeRequestMethod",
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/components/schemas/AccountVoiceSettingsWriteParams"
+          }
+        },
+        "required": [
+          "id",
+          "method",
+          "params"
+        ],
+        "title": "Account/voiceSettings/writeRequest",
         "type": "object"
       },
       "ClientRequestAccountWorkspaceMessagesReadRequest": {
@@ -12686,6 +12806,12 @@
             "$ref": "#/components/schemas/ClientRequestAccountUsageReadRequest"
           },
           {
+            "$ref": "#/components/schemas/ClientRequestAccountVoiceSettingsReadRequest"
+          },
+          {
+            "$ref": "#/components/schemas/ClientRequestAccountVoiceSettingsWriteRequest"
+          },
+          {
             "$ref": "#/components/schemas/ClientRequestAccountWorkspaceMessagesReadRequest"
           },
           {
@@ -12931,6 +13057,8 @@
             "account/rateLimits/read": "#/components/schemas/ClientRequestAccountRateLimitsReadRequest",
             "account/rateLimitResetCredit/consume": "#/components/schemas/ClientRequestAccountRateLimitResetCreditConsumeRequest",
             "account/usage/read": "#/components/schemas/ClientRequestAccountUsageReadRequest",
+            "account/voiceSettings/read": "#/components/schemas/ClientRequestAccountVoiceSettingsReadRequest",
+            "account/voiceSettings/write": "#/components/schemas/ClientRequestAccountVoiceSettingsWriteRequest",
             "account/workspaceMessages/read": "#/components/schemas/ClientRequestAccountWorkspaceMessagesReadRequest",
             "account/sendAddCreditsNudgeEmail": "#/components/schemas/ClientRequestAccountSendAddCreditsNudgeEmailRequest",
             "feedback/upload": "#/components/schemas/ClientRequestFeedbackUploadRequest",
@@ -14586,6 +14714,12 @@
         "title": "Item/permissions/requestApprovalRequest",
         "type": "object"
       },
+      "DynamicToolResultFormat": {
+        "enum": [
+          "structuredContent"
+        ],
+        "type": "string"
+      },
       "DynamicToolCallParams": {
         "properties": {
           "arguments": {},
@@ -14595,6 +14729,9 @@
           "namespace": {
             "type": "string",
             "nullable": true
+          },
+          "supportedResultFormat": {
+            "$ref": "#/components/schemas/DynamicToolResultFormat"
           },
           "threadId": {
             "type": "string"
@@ -16017,6 +16154,33 @@
           }
         }
       },
+      "PromptWellbeingResult": {
+        "description": "Wellbeing results for a single scored input item.",
+        "properties": {
+          "inputItemId": {
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scores": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "inputItemId",
+          "labels",
+          "scores"
+        ],
+        "type": "object"
+      },
       "AgentMessageModeration": {
         "properties": {
           "display": {
@@ -16024,6 +16188,12 @@
           },
           "moderated": {
             "type": "boolean"
+          },
+          "promptWellbeingResults": {
+            "items": {
+              "$ref": "#/components/schemas/PromptWellbeingResult"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -17328,6 +17498,11 @@
           },
           "id": {
             "type": "string"
+          },
+          "imageMetadata": {
+            "additionalProperties": true,
+            "description": "Per-image metadata selected by the backend for the receiving surface.",
+            "type": "object"
           },
           "inputImages": {
             "description": "Observed local inputs for a completed generation, absent on older items.",
@@ -20776,6 +20951,13 @@
       },
       "McpServerStatusUpdatedNotification": {
         "properties": {
+          "durationMs": {
+            "description": "Elapsed startup time for a measured attempt. Older servers omit this field.",
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer",
+            "nullable": true
+          },
           "environmentId": {
             "description": "Registration scope, not necessarily the server's execution environment.",
             "type": "string",
@@ -24107,7 +24289,7 @@
         "title": "CommandExecutionRequestApprovalResponse",
         "type": "object"
       },
-      "DynamicToolCallResponse": {
+      "DynamicToolCallContentItems": {
         "properties": {
           "contentItems": {
             "items": {
@@ -24123,8 +24305,67 @@
           "contentItems",
           "success"
         ],
-        "title": "DynamicToolCallResponse",
         "type": "object"
+      },
+      "DynamicToolCallResult": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/DynamicToolCallContentItems"
+          },
+          {
+            "properties": {
+              "structuredContent": {},
+              "success": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "structuredContent",
+              "success"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "errorMessage": {
+                "type": "string"
+              },
+              "success": {
+                "enum": [
+                  false
+                ],
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "errorMessage",
+              "success"
+            ],
+            "type": "object"
+          }
+        ],
+        "description": "A dynamic tool reply carrying content items, structured JSON, or an error message.",
+        "oneOf": [
+          {
+            "required": [
+              "contentItems"
+            ],
+            "title": "ContentItemsDynamicToolCallResponse"
+          },
+          {
+            "required": [
+              "structuredContent"
+            ],
+            "title": "StructuredContentDynamicToolCallResponse"
+          },
+          {
+            "required": [
+              "errorMessage"
+            ],
+            "title": "ErrorMessageDynamicToolCallResponse"
+          }
+        ],
+        "title": "DynamicToolCallResult"
       },
       "ExecCommandApprovalResponse": {
         "properties": {
@@ -24458,6 +24699,44 @@
           }
         ],
         "title": "AccountSessionsSwitchResponse"
+      },
+      "AccountVoiceOption": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "voice": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "voice"
+        ],
+        "type": "object"
+      },
+      "AccountVoiceSettingsReadResponse": {
+        "properties": {
+          "selected": {
+            "type": "string"
+          },
+          "voices": {
+            "items": {
+              "$ref": "#/components/schemas/AccountVoiceOption"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "selected",
+          "voices"
+        ],
+        "title": "AccountVoiceSettingsReadResponse",
+        "type": "object"
+      },
+      "AccountVoiceSettingsWriteResponse": {
+        "title": "AccountVoiceSettingsWriteResponse",
+        "type": "object"
       },
       "InstalledApp": {
         "description": "Installed connector runtime state.",
@@ -25817,6 +26096,13 @@
       },
       "ConfiguredHookHandlerMcpToolConfiguredHookHandler": {
         "properties": {
+          "additionalContextLimit": {
+            "description": "Approximate token threshold for spilling plaintext `additionalContext` to disk. Defaults to 2,500. For MCP hooks, `0` and values above 10,000 trigger a warning and use 10,000. Command hooks can disable spilling with `0` or set a higher threshold. The MCP ceiling mirrors the current default tool-output budget and may change in the future. Encrypted hook output has a separate byte limit.",
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer",
+            "nullable": true
+          },
           "input": {
             "additionalProperties": true,
             "type": "object"
@@ -27718,7 +28004,7 @@
             "type": "string"
           },
           "additionalContextLimit": {
-            "description": "Configured `additionalContext` spill threshold. `null` uses 2,500 tokens; `0` disables spilling.",
+            "description": "Configured `additionalContext` spill threshold. `null` uses 2,500 approximate tokens. Only command hooks support `0` (no spill) or values above 10,000.",
             "format": "uint",
             "minimum": 0.0,
             "type": "integer",
@@ -27806,7 +28092,7 @@
             "type": "string"
           },
           "additionalContextLimit": {
-            "description": "Configured `additionalContext` spill threshold. `null` uses 2,500 tokens; `0` disables spilling.",
+            "description": "Configured `additionalContext` spill threshold. `null` uses 2,500 approximate tokens. Only command hooks support `0` (no spill) or values above 10,000.",
             "format": "uint",
             "minimum": 0.0,
             "type": "integer",
@@ -27889,7 +28175,7 @@
             "type": "string"
           },
           "additionalContextLimit": {
-            "description": "Configured `additionalContext` spill threshold. `null` uses 2,500 tokens; `0` disables spilling.",
+            "description": "Configured `additionalContext` spill threshold. `null` uses 2,500 approximate tokens. Only command hooks support `0` (no spill) or values above 10,000.",
             "format": "uint",
             "minimum": 0.0,
             "type": "integer",
@@ -27971,7 +28257,7 @@
             "type": "string"
           },
           "additionalContextLimit": {
-            "description": "Configured `additionalContext` spill threshold. `null` uses 2,500 tokens; `0` disables spilling.",
+            "description": "Configured `additionalContext` spill threshold. `null` uses 2,500 approximate tokens. Only command hooks support `0` (no spill) or values above 10,000.",
             "format": "uint",
             "minimum": 0.0,
             "type": "integer",
@@ -31415,6 +31701,10 @@
           },
           "callId": {
             "type": "string"
+          },
+          "usedRootEvidence": {
+            "description": "True if Codex used the supplied root evidence.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -31821,6 +32111,46 @@
         ],
         "title": "ThreadRealtimeListResponse",
         "type": "object"
+      },
+      "RealtimeVoice": {
+        "enum": [
+          "alloy",
+          "arbor",
+          "ash",
+          "aube",
+          "ballad",
+          "breeze",
+          "bubbie",
+          "cedar",
+          "coral",
+          "cove",
+          "echo",
+          "ember",
+          "haetsal",
+          "hanul",
+          "himari",
+          "juniper",
+          "leher",
+          "maple",
+          "marin",
+          "miko",
+          "neer",
+          "porto",
+          "rindo",
+          "rio",
+          "rivage",
+          "sage",
+          "selva",
+          "shimmer",
+          "sol",
+          "sonna",
+          "spruce",
+          "tinta",
+          "vale",
+          "verse",
+          "viola"
+        ],
+        "type": "string"
       },
       "RealtimeVoicesList": {
         "properties": {
@@ -32724,6 +33054,10 @@
         ],
         "title": "WindowsSandboxSetupStartResponse",
         "type": "object"
+      },
+      "DynamicToolCallResponse": {
+        "$ref": "#/components/schemas/DynamicToolCallContentItems",
+        "description": "Historical Swift name for the content-items payload of DynamicToolCallResult."
       },
       "WebSearchProvider": {
         "description": "Removed in Codex 0.173.0. Retained for historical client search-provider hints.",

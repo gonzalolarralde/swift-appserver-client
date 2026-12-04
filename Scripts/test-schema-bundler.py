@@ -6,6 +6,13 @@ from openapi_codegen.swift_mapping import SchemaIntrospector
 
 
 class SharedResponseMappingTests(unittest.TestCase):
+    def test_dynamic_tool_replies_use_the_current_result_union(self):
+        introspector = SchemaIntrospector({"components": {"schemas": {"DynamicToolCallResult": {}}}})
+        self.assertEqual(
+            introspector.response_type_for_component("ServerRequest", "ServerRequestItemToolCallRequest"),
+            "Components.Schemas.DynamicToolCallResult",
+        )
+
     def test_reused_response_types_are_mapped_to_their_existing_schemas(self):
         for component, response in (
             ("ClientRequestThreadSearchStreamRequest", "ThreadSearchResponse"),

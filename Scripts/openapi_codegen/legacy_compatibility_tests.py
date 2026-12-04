@@ -14,6 +14,7 @@ class LegacyCompatibilityTests(unittest.TestCase):
             "ServerRequest": {"oneOf": [], "discriminator": {"propertyName": "method", "mapping": {}}},
             "ThreadRealtimeItem": {"oneOf": [], "discriminator": {"propertyName": "type", "mapping": {}}},
             "Config": {"properties": {}},
+            "ThreadRealtimeStartParams": {"properties": {}},
             "Project": {"properties": {}},
             "PluginSummary": {"properties": {"id": {"type": "string"}}},
             "ConfigRequirements": {"properties": {}},
@@ -36,6 +37,7 @@ class LegacyCompatibilityTests(unittest.TestCase):
         })
         self.assertNotIn("required", schemas["Project"])
         self.assertNotIn("required", schemas["Config"])
+        self.assertNotIn("required", schemas["ThreadRealtimeStartParams"])
 
     def test_reintroduced_upstream_symbols_are_never_overridden(self):
         current = {name: {"type": "object", "description": "Current upstream contract"}
@@ -43,6 +45,7 @@ class LegacyCompatibilityTests(unittest.TestCase):
         current["PluginSummary"] = {"properties": {"extensions": {"type": "string"}}}
         current["Project"] = {"properties": {"position": {"type": "integer"}}, "required": ["position"]}
         current["Config"] = {"properties": {"client_search_provider": {"type": "string"}}}
+        current["ThreadRealtimeStartParams"] = {"properties": {"voice": {"type": "string"}}}
         schemas = self.document["components"]["schemas"]
         schemas.update(copy.deepcopy(current))
         retain_legacy_symbols(self.document)

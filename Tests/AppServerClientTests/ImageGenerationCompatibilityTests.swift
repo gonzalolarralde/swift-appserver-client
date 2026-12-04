@@ -12,6 +12,7 @@ func imageGenerationPreservesOutputAndCommonFields(output: String) throws {
         {"id":"image-1","status":"completed","type":"imageGeneration",
          "inputImages":[{"path":"/tmp/input.png","sha256":"digest"}],
          "revisedPrompt":"A test image","savedPath":"/tmp/output.png",
+         "imageMetadata":{"surface":{"name":"test","options":[true,null,1.5]},"index":0},
          "transparentBackground":true,\(output)}
         """.utf8)
     let item = try JSONDecoder().decode(Components.Schemas.ThreadItem.self, from: data)

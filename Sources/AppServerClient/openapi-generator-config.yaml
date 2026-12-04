@@ -4,6 +4,8 @@ accessModifier: public
 namingStrategy: idiomatic
 typeOverrides:
   schemas:
+    DynamicToolCallResult: DynamicToolCallResultValue
+    McpServerStatusUpdatedNotification: McpServerStatusUpdatedNotificationValue
     FsGetMetadataResponse: FsGetMetadataResponseValue
     FunctionCallOutputContentItemInputAudioFunctionCallOutputContentItem: InputAudioContentItemValue
     ProviderSettingsPatchCustomGatewayProviderSettingsPatch: CustomGatewayProviderSettingsPatchValue

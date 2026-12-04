@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.174.0 — 2026-12-04
+
+- Verified all 487 experimental schema files exported by official
+  `@openai/codex@0.174.0` against clean public tag `rust-v0.174.0`, peeled
+  commit `2d42293d1d32079068f1e4ed8aa70fdbf146ec01`. Three schema files were
+  added, 37 changed, and none removed.
+- Adds account voice-setting read/write RPCs. Realtime start no longer accepts
+  `voice`; its Swift property remains deprecated for historical requests.
+  Current servers select voices through the account settings RPCs.
+- Dynamic tool calls advertise an optional structured-result format. Their
+  mapped response is now `DynamicToolCallResult`: content items, arbitrary
+  structured JSON including null, or an error requiring `success: false`.
+  A focused override rejects ambiguous replies and preserves all three formats.
+  The historical `DynamicToolCallResponse` name aliases the content-items
+  payload, and the result keeps `init(contentItems:success:)`; response handlers
+  must handle the new result cases. Repaired the renamed response mapping.
+- `thread/guardianReview` now requires an explicit `toolCall`, accepts scoped
+  `rootEvidence`, and reports whether that evidence was used. Image-generation
+  items retain arbitrary per-image metadata. MCP listing can filter tools by
+  connector ID, and startup notifications report elapsed time as `UInt64?`.
+  Moderation data gains per-input wellbeing labels/scores, MCP hooks gain a
+  context spill threshold, and thread deletion accepts verified saved side-chat
+  IDs. Hook documentation clarifies MCP-specific spill limits.
+- Passed idempotent generation, eight generator tests, the Swift library build,
+  all 63 Swift tests, diff checks, and exact CLI initialize, authenticated
+  account, usage, and empty thread-list smoke checks. Tests cover dynamic reply
+  formats and ambiguity, image metadata, voice RPC payloads, historical voice
+  requests, Guardian evidence, and unsigned startup timing boundaries.
+  `Package.resolved` is unchanged and the temporary credential copy was removed.
+  Live voice settings, dynamic tool execution, Guardian evaluation, moderation,
+  MCP filtering, side-chat deletion, and turn listing were unexercised.
+
 ## 0.173.0 — 2026-12-02
 
 - Verified all 484 experimental schema files exported by official

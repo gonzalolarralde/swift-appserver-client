@@ -167,6 +167,8 @@ public extension AppServerModels.ClientRequest {
     typealias AccountRateLimitsRead = Components.Schemas.ClientRequestAccountRateLimitsReadRequest
     typealias AccountRateLimitResetCreditConsume = Components.Schemas.ClientRequestAccountRateLimitResetCreditConsumeRequest
     typealias AccountUsageRead = Components.Schemas.ClientRequestAccountUsageReadRequest
+    typealias AccountVoiceSettingsRead = Components.Schemas.ClientRequestAccountVoiceSettingsReadRequest
+    typealias AccountVoiceSettingsWrite = Components.Schemas.ClientRequestAccountVoiceSettingsWriteRequest
     typealias AccountWorkspaceMessagesRead = Components.Schemas.ClientRequestAccountWorkspaceMessagesReadRequest
     typealias AccountSendAddCreditsNudgeEmail = Components.Schemas.ClientRequestAccountSendAddCreditsNudgeEmailRequest
     typealias FeedbackUpload = Components.Schemas.ClientRequestFeedbackUploadRequest
@@ -360,6 +362,8 @@ public extension AppServerModels.ClientRequest {
         public typealias AccountRateLimitsRead = Components.Schemas.GetAccountRateLimitsResponse
         public typealias AccountRateLimitResetCreditConsume = Components.Schemas.ConsumeAccountRateLimitResetCreditResponse
         public typealias AccountUsageRead = Components.Schemas.GetAccountTokenUsageResponse
+        public typealias AccountVoiceSettingsRead = Components.Schemas.AccountVoiceSettingsReadResponse
+        public typealias AccountVoiceSettingsWrite = Components.Schemas.AccountVoiceSettingsWriteResponse
         public typealias AccountWorkspaceMessagesRead = Components.Schemas.GetWorkspaceMessagesResponse
         public typealias AccountSendAddCreditsNudgeEmail = Components.Schemas.SendAddCreditsNudgeEmailResponse
         public typealias FeedbackUpload = Components.Schemas.FeedbackUploadResponse
@@ -555,6 +559,8 @@ public extension AppServerModels.ClientRequest {
         case let .accountRateLimitsRead(value): value
         case let .accountRateLimitResetCreditConsume(value): value
         case let .accountUsageRead(value): value
+        case let .accountVoiceSettingsRead(value): value
+        case let .accountVoiceSettingsWrite(value): value
         case let .accountWorkspaceMessagesRead(value): value
         case let .accountSendAddCreditsNudgeEmail(value): value
         case let .feedbackUpload(value): value
@@ -1897,6 +1903,22 @@ extension Components.Schemas.ClientRequestAccountUsageReadRequest: ClientRequest
     }
 }
 
+extension Components.Schemas.ClientRequestAccountVoiceSettingsReadRequest: ClientRequestable {
+    public typealias Params = OpenAPIRuntime.OpenAPIValueContainer?
+    public typealias Response = AppServerModels.ClientRequest.Response.AccountVoiceSettingsRead
+    public static func build(id: Components.Schemas.RequestId, params: Params) -> AppServerModels.ClientRequest {
+        .accountVoiceSettingsRead(.init(id: id, method: .allCases.first!, params: params))
+    }
+}
+
+extension Components.Schemas.ClientRequestAccountVoiceSettingsWriteRequest: ClientRequestable {
+    public typealias Params = Components.Schemas.AccountVoiceSettingsWriteParams
+    public typealias Response = AppServerModels.ClientRequest.Response.AccountVoiceSettingsWrite
+    public static func build(id: Components.Schemas.RequestId, params: Params) -> AppServerModels.ClientRequest {
+        .accountVoiceSettingsWrite(.init(id: id, method: .allCases.first!, params: params))
+    }
+}
+
 extension Components.Schemas.ClientRequestAccountWorkspaceMessagesReadRequest: ClientRequestable {
     public typealias Params = OpenAPIRuntime.OpenAPIValueContainer?
     public typealias Response = AppServerModels.ClientRequest.Response.AccountWorkspaceMessagesRead
@@ -2125,7 +2147,7 @@ public extension AppServerModels.ServerRequest {
         public typealias ItemToolRequestUserInput = Components.Schemas.ToolRequestUserInputResponse
         public typealias McpServerElicitationRequest = Components.Schemas.McpServerElicitationRequestResponse
         public typealias ItemPermissionsRequestApproval = Components.Schemas.PermissionsRequestApprovalResponse
-        public typealias ItemToolCall = Components.Schemas.DynamicToolCallResponse
+        public typealias ItemToolCall = Components.Schemas.DynamicToolCallResult
         public typealias AccountChatgptAuthTokensRefresh = Components.Schemas.ChatgptAuthTokensRefreshResponse
         public typealias AttestationGenerate = Components.Schemas.AttestationGenerateResponse
         public typealias ApplyPatchApproval = Components.Schemas.ApplyPatchApprovalResponse

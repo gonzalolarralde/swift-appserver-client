@@ -1,4 +1,5 @@
 import Foundation
+import OpenAPIRuntime
 
 /// Preserves common image-generation fields alongside inline data or a file ID.
 /// At least one output representation must be present; both are retained when sent.
@@ -12,6 +13,7 @@ public struct ThreadItemImageGenerationValue: Codable, Hashable, Sendable {
     public var fileId: String?
     public var generationId: String?
     public var id: String
+    public var imageMetadata: OpenAPIObjectContainer?
     public var inputImages: [Components.Schemas.ImageGenerationInputImage]?
     public var result: String?
     public var revisedPrompt: String?
@@ -27,6 +29,7 @@ public struct ThreadItemImageGenerationValue: Codable, Hashable, Sendable {
         fileId: String? = nil,
         generationId: String? = nil,
         id: String,
+        imageMetadata: OpenAPIObjectContainer? = nil,
         inputImages: [Components.Schemas.ImageGenerationInputImage]? = nil,
         result: String? = nil,
         revisedPrompt: String? = nil,
@@ -41,6 +44,7 @@ public struct ThreadItemImageGenerationValue: Codable, Hashable, Sendable {
         self.fileId = fileId
         self.generationId = generationId
         self.id = id
+        self.imageMetadata = imageMetadata
         self.inputImages = inputImages
         self.result = result
         self.revisedPrompt = revisedPrompt
@@ -52,7 +56,7 @@ public struct ThreadItemImageGenerationValue: Codable, Hashable, Sendable {
     }
 
     public enum CodingKeys: String, CodingKey {
-        case completedAtMs, failure, fileId, generationId, id, inputImages
+        case completedAtMs, failure, fileId, generationId, id, imageMetadata, inputImages
         case result, revisedPrompt, savedPath, startedAtMs, status, transparentBackground
         case _type = "type"
     }
@@ -64,6 +68,7 @@ public struct ThreadItemImageGenerationValue: Codable, Hashable, Sendable {
         fileId = try container.decodeIfPresent(String.self, forKey: .fileId)
         generationId = try container.decodeIfPresent(String.self, forKey: .generationId)
         id = try container.decode(String.self, forKey: .id)
+        imageMetadata = try container.decodeIfPresent(OpenAPIObjectContainer.self, forKey: .imageMetadata)
         inputImages = try container.decodeIfPresent([Components.Schemas.ImageGenerationInputImage].self, forKey: .inputImages)
         result = try container.decodeIfPresent(String.self, forKey: .result)
         revisedPrompt = try container.decodeIfPresent(String.self, forKey: .revisedPrompt)
@@ -93,6 +98,7 @@ public struct ThreadItemImageGenerationValue: Codable, Hashable, Sendable {
         try container.encodeIfPresent(fileId, forKey: .fileId)
         try container.encodeIfPresent(generationId, forKey: .generationId)
         try container.encode(id, forKey: .id)
+        try container.encodeIfPresent(imageMetadata, forKey: .imageMetadata)
         try container.encodeIfPresent(inputImages, forKey: .inputImages)
         try container.encodeIfPresent(result, forKey: .result)
         try container.encodeIfPresent(revisedPrompt, forKey: .revisedPrompt)

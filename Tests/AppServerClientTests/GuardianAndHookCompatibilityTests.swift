@@ -4,12 +4,19 @@ import Testing
 
 @Test(arguments: [
     #"{"type":"command","command":"true","async":false,"onFailure":"block"}"#,
-    #"{"type":"mcp_tool","server":"checks","tool":"review","input":{},"onFailure":"block"}"#,
+    #"{"type":"mcp_tool","server":"checks","tool":"review","input":{},"onFailure":"block","additionalContextLimit":1000}"#,
     #"{"type":"command","command":"true","async":false,"onFailure":"continue"}"#,
 ])
 func configuredHooksPreserveFailurePolicy(_ json: String) throws {
     let data = Data(json.utf8)
     let value = try JSONDecoder().decode(Components.Schemas.ConfiguredHookHandler.self, from: data)
+    #expect(try JSONSerialization.jsonObject(with: JSONEncoder().encode(value)) as? NSDictionary ==
+        JSONSerialization.jsonObject(with: data) as? NSDictionary)
+}
+
+@Test func guardianReviewPreservesSuppliedToolCallAndRootEvidence() throws {
+    let data = Data(#"{"threadId":"t","toolCall":{"type":"function_call","name":"exec_command","call_id":"c","arguments":"{}"},"rootEvidence":{"messages":[{"role":"user","text":"Inspect the folder"},{"role":"assistant","text":"I will list it"}],"missingAssistantContext":false,"missingUserInstructions":false}}"#.utf8)
+    let value = try JSONDecoder().decode(Components.Schemas.ThreadGuardianReviewParams.self, from: data)
     #expect(try JSONSerialization.jsonObject(with: JSONEncoder().encode(value)) as? NSDictionary ==
         JSONSerialization.jsonObject(with: data) as? NSDictionary)
 }

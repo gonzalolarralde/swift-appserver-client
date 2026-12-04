@@ -45,7 +45,7 @@ RESPONSE_OVERRIDES = {
     "ServerRequestItemFileChangeRequestApprovalRequest": "FileChangeRequestApprovalResponse",
     "ServerRequestItemToolRequestUserInputRequest": "ToolRequestUserInputResponse",
     "ServerRequestItemPermissionsRequestApprovalRequest": "PermissionsRequestApprovalResponse",
-    "ServerRequestItemToolCallRequest": "DynamicToolCallResponse",
+    "ServerRequestItemToolCallRequest": "DynamicToolCallResult",
     "ServerRequestAccountChatgptAuthTokensRefreshRequest": "ChatgptAuthTokensRefreshResponse",
 }
 
