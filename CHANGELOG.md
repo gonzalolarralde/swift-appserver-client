@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.175.0 — 2026-12-09
+
+- Verified all 488 experimental schema files exported by official
+  `@openai/codex@0.175.0` against clean public tag `rust-v0.175.0`, peeled
+  commit `e238de1bcd1053af0d24da373a37391f5dd4df63`. One schema file was
+  added, 28 changed, and none removed. Existing RPC methods and response
+  mappings are unchanged; no generator or hand-written wire repairs were needed.
+- Adds optional `thread/sample.stream` and provisional
+  `thread/sample/textDelta` notifications correlated by the original request
+  ID. Notification switches must handle the new `threadSampleTextDelta` case;
+  the final sample response remains authoritative.
+- Account rate-limit reads can select a loaded thread's provider with
+  `threadId`. Spend snapshots add `credit`/`usd` units, with credits implied
+  when omitted, and document decimal or `unlimited` caps. Managed requirements
+  expose `allowLocal`, defaulting to true when omitted by older servers.
+- Contract documentation changes environment selection semantics: only a sole
+  selection is the default, rather than the first of multiple environments.
+  Eligible OpenAI sessions default to automatic approval review; `user`
+  explicitly selects manual review.
+- Passed idempotent generation, eight generator tests, the Swift library build,
+  all 68 Swift tests, diff checks, and exact CLI initialize, authenticated
+  account, usage, and empty thread-list smoke checks. New tests cover streaming
+  opt-in and omission, string/integer request correlation including `Int64`
+  boundaries, provider selection, spend units and legacy omission, and local
+  policy values. `Package.resolved` is unchanged and the temporary credential
+  copy was removed. Live sampling, provider-specific rate limits, managed
+  policy enforcement, environment selection, approval routing, and turn listing
+  were unexercised.
+
 ## 0.174.0 — 2026-12-04
 
 - Verified all 487 experimental schema files exported by official

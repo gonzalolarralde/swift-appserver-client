@@ -2284,6 +2284,7 @@ public extension AppServerModels.ServerNotification {
     typealias ThreadEnvironmentDisconnected = Components.Schemas.ServerNotificationThreadEnvironmentDisconnectedNotification
     typealias ThreadSettingsUpdated = Components.Schemas.ServerNotificationThreadSettingsUpdatedNotification
     typealias ThreadTokenUsageUpdated = Components.Schemas.ServerNotificationThreadTokenUsageUpdatedNotification
+    typealias ThreadSampleTextDelta = Components.Schemas.ServerNotificationThreadSampleTextDeltaNotification
     typealias TurnStarted = Components.Schemas.ServerNotificationTurnStartedNotification
     typealias HookStarted = Components.Schemas.ServerNotificationHookStartedNotification
     typealias TurnCompleted = Components.Schemas.ServerNotificationTurnCompletedNotification
@@ -2374,6 +2375,7 @@ public extension AppServerModels.ServerNotification {
         case let .threadEnvironmentDisconnected(value): value
         case let .threadSettingsUpdated(value): value
         case let .threadTokenUsageUpdated(value): value
+        case let .threadSampleTextDelta(value): value
         case let .turnStarted(value): value
         case let .hookStarted(value): value
         case let .turnCompleted(value): value
@@ -2600,6 +2602,13 @@ extension Components.Schemas.ServerNotificationThreadTokenUsageUpdatedNotificati
     public typealias Params = Components.Schemas.ThreadTokenUsageUpdatedNotification
     public static func build(params: Params) -> AppServerModels.ServerNotification {
         .threadTokenUsageUpdated(.init(method: .allCases.first!, params: params))
+    }
+}
+
+extension Components.Schemas.ServerNotificationThreadSampleTextDeltaNotification: ServerNotificationPayload {
+    public typealias Params = Components.Schemas.ThreadSampleTextDeltaNotification
+    public static func build(params: Params) -> AppServerModels.ServerNotification {
+        .threadSampleTextDelta(.init(method: .allCases.first!, params: params))
     }
 }
 
