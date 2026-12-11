@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.176.1 — 2026-12-11
+
+- Verified all 495 experimental schema files exported by official
+  `@openai/codex@0.176.1` against clean public tag `rust-v0.176.1`, peeled
+  commit `75de2b373cf20b75481c3891b40188a36838e73b`.
+- No public contract change: the entire experimental export is byte-for-byte
+  identical to `0.176.0`. Regenerated the client and updated compatibility
+  metadata; no generator or hand-written compatibility repair was required.
+- Passed idempotent generation, eight generator tests, the library build, all
+  73 Swift tests, diff checks, and exact CLI initialize, authenticated account,
+  usage, and empty thread-list smoke. `Package.resolved` is unchanged and the
+  temporary smoke credentials were removed. No live feature execution or
+  turn-list coverage is claimed.
+
 ## 0.176.0 — 2026-12-11
 
 - Verified all 495 experimental schema files exported by official
