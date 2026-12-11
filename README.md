@@ -22,8 +22,8 @@ models under `Sources/AppServerClient/Models/TypeOverrides`.
 
 ## Compatibility
 
-Release `0.175.0` is generated from the experimental app-server schema exposed
-by the stable public Codex tag `rust-v0.175.0`. App-server experimental APIs can
+Release `0.176.0` is generated from the experimental app-server schema exposed
+by the stable public Codex tag `rust-v0.176.0`. App-server experimental APIs can
 change between Codex releases, so matching these versions is recommended.
 
 ### Deprecated compatibility APIs
@@ -113,7 +113,7 @@ Gateway OAuth login accepts a config-server `target` only on the dedicated
 includes the startup handoff payload model; its normal stdio connection does
 not orchestrate that separate startup flow.
 
-In `0.175.0`, answer dynamic tool calls with `DynamicToolCallResult`: content
+In `0.176.0`, answer dynamic tool calls with `DynamicToolCallResult`: content
 items, structured JSON (including null), or an error message. Exactly one
 representation is allowed, and errors encode `success: false`. The historical
 `DynamicToolCallResponse` name aliases the content-items payload, and the result
@@ -134,8 +134,22 @@ select a loaded thread's provider with `threadId`. Spend snapshots can specify
 `credit` or `usd` units and an `unlimited` cap; omitted units mean credits.
 Managed requirements expose `allowLocal` (omission means true on older servers).
 Environment lists no longer imply that the first selection is the default;
-only a sole selection is the default. Eligible OpenAI sessions now default to
-automatic approval review; select `user` explicitly for manual review.
+only a sole selection is the default. Release `0.176.0` restores manual approval
+review by default; automatic review remains available via `approvals_reviewer`.
+The exported reviewer's description still describes the prior eligible-session
+default, so select the reviewer explicitly when its behavior matters.
+
+Release `0.176.0` adds unique-directory creation, attaching a prepared environment
+to an active turn on a stdio host, and paginated saved thread/turn metadata.
+`ThreadTurnsListResponse.data` now contains `ThreadTurnsListTurn`, including an
+optional metadata page, rather than `Turn`. Voice settings reads accept optional
+`spokenLanguage`, and voice options report accents, descriptions, and preview
+URLs. Function tools can advertise
+an `outputSchema`; thread start/resume/fork can select MCP search routing.
+MCP status gains the configured HTTP endpoint, managed requirements gain allowed
+provider IDs, and turns can report their original `clientTurnId`. Plan enums add
+financial-services, healthcare-consumption, and law values; update exhaustive
+switches over `ClientRequest` and `PlanType` for the new cases.
 
 ## Requirements
 
@@ -149,7 +163,7 @@ Approval switches must handle `humanCommand`; only opt into
 one-time decisions.
 
 - Swift 6.2 or newer.
-- Codex `0.175.0` must be available on `PATH` for the stdio connection and smoke
+- Codex `0.176.0` must be available on `PATH` for the stdio connection and smoke
   executable.
 - `codex app-server` must be supported by the installed Codex CLI.
 
@@ -201,7 +215,7 @@ Prefer the matching tagged release:
 dependencies: [
     .package(
         url: "https://github.com/gonzalolarralde/swift-appserver-client.git",
-        exact: "0.175.0"
+        exact: "0.176.0"
     ),
 ],
 ```
@@ -393,5 +407,5 @@ swift build --target AppServerClient
 - Requests whose protocol `params` are null support `send(request:)` without a
   `with:` argument.
 - The generated `multiAgentMode` fields are retained for wire compatibility,
-  but Codex `0.175.0` ignores them and derives proactive delegation from Ultra
+  but Codex `0.176.0` ignores them and derives proactive delegation from Ultra
   reasoning effort.

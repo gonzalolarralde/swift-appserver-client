@@ -52,3 +52,13 @@ func dynamicToolResultsRejectAmbiguityAndInconsistentErrors(_ json: String) thro
     #expect(try JSONSerialization.jsonObject(with: JSONEncoder().encode(value)) as? NSDictionary ==
         JSONSerialization.jsonObject(with: data) as? NSDictionary)
 }
+
+@Test func dynamicFunctionSpecsRetainStructuredOutputSchemas() throws {
+    let data = Data(#"{"type":"function","name":"check","description":"Check","inputSchema":true,"outputSchema":{"type":"object","properties":{"ok":{"type":"boolean"}},"required":["ok"]}}"#.utf8)
+    let standalone = try JSONDecoder().decode(Components.Schemas.DynamicToolSpec.self, from: data)
+    let namespaced = try JSONDecoder().decode(Components.Schemas.DynamicToolNamespaceTool.self, from: data)
+    #expect(try JSONSerialization.jsonObject(with: JSONEncoder().encode(standalone)) as? NSDictionary ==
+        JSONSerialization.jsonObject(with: data) as? NSDictionary)
+    #expect(try JSONSerialization.jsonObject(with: JSONEncoder().encode(namespaced)) as? NSDictionary ==
+        JSONSerialization.jsonObject(with: data) as? NSDictionary)
+}

@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.176.0 — 2026-12-11
+
+- Verified all 495 experimental schema files exported by official
+  `@openai/codex@0.176.0` against clean public tag `rust-v0.176.0`, peeled
+  commit `131c5624e2f3e6f26b062c41594b1a53d8eb1981`. Seven files were added,
+  39 changed, and none removed. Generation required no wire overrides or
+  request/response mapping repairs.
+- Adds `fs/createUniqueDirectory`, stdio-only `thread/environment/attach`, and
+  paginated `thread/metadata/list` for saved web-search facts and links.
+  `ThreadTurnsListResponse.data` now contains `ThreadTurnsListTurn` with an
+  optional metadata page instead of `Turn`; update explicitly typed callers.
+  Empty metadata pages can still have continuation cursors or unavailable turns.
+- Voice settings reads accept optional `spokenLanguage` while preserving
+  omitted params; voice options add accents, descriptions, and preview URLs.
+  Function-tool specifications can advertise arbitrary `outputSchema` JSON.
+  Thread start/resume/fork can select MCP search routing. Turns retain
+  `clientTurnId`, MCP status reports the configured HTTP URL, and managed
+  requirements can restrict model providers. Plan enums add `hc_consumption`,
+  `law`, and `finserv`; exhaustive request and plan switches need new cases.
+- Image input paths now use source-computer path strings. MCP elicitation
+  numeric schemas drop explicit double formatting. Upstream release notes
+  restore manual approval review by default; the exported reviewer's description
+  still describes the prior eligible-session behavior. Select explicitly when
+  the reviewer matters.
+- Passed idempotent generation, eight generator tests, the library build, all
+  73 Swift tests, diff checks, and exact CLI initialize, authenticated account,
+  usage, and empty thread-list smoke. Tests cover new RPC codecs and response
+  mappings, metadata continuation, turn metadata/correlation, voice language and
+  accents, and structured tool output schemas. `Package.resolved` is unchanged;
+  temporary smoke credentials were removed. Live directory creation, environment
+  attachment, metadata reads, voice settings, search routing, provider policy,
+  tool execution, approval routing, and turn listing were unexercised.
+
 ## 0.175.0 — 2026-12-09
 
 - Verified all 488 experimental schema files exported by official

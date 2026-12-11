@@ -28,3 +28,16 @@ import Testing
     #expect(try JSONSerialization.jsonObject(with: JSONEncoder().encode(value)) as? NSDictionary ==
         JSONSerialization.jsonObject(with: data) as? NSDictionary)
 }
+
+@Test func voiceSettingsCanSelectASpokenLanguageAndPreserveAccents() throws {
+    let request = AppServerModels.ClientRequest.AccountVoiceSettingsRead.build(
+        id: .integer(4), params: .init(spokenLanguage: "es"))
+    let expected = Data(#"{"id":4,"method":"account/voiceSettings/read","params":{"spokenLanguage":"es"}}"#.utf8)
+    #expect(try JSONSerialization.jsonObject(with: JSONEncoder().encode(request)) as? NSDictionary ==
+        JSONSerialization.jsonObject(with: expected) as? NSDictionary)
+    let data = Data(#"{"selected":"marin","voices":[{"name":"Marin","voice":"marin","accent":"Spanish"}]}"#.utf8)
+    let value: AppServerModels.ClientRequest.AccountVoiceSettingsRead.Response =
+        try JSONDecoder().decode(Components.Schemas.AccountVoiceSettingsReadResponse.self, from: data)
+    #expect(try JSONSerialization.jsonObject(with: JSONEncoder().encode(value)) as? NSDictionary ==
+        JSONSerialization.jsonObject(with: data) as? NSDictionary)
+}

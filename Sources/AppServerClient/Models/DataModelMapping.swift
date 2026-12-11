@@ -37,6 +37,7 @@ public extension AppServerModels.ClientRequest {
     typealias ThreadAttachmentOwnerList = Components.Schemas.ClientRequestThreadAttachmentOwnerListRequest
     typealias ThreadAttachmentRemove = Components.Schemas.ClientRequestThreadAttachmentRemoveRequest
     typealias ThreadSectionMove = Components.Schemas.ClientRequestThreadSectionMoveRequest
+    typealias ThreadEnvironmentAttach = Components.Schemas.ClientRequestThreadEnvironmentAttachRequest
     typealias ThreadSettingsUpdate = Components.Schemas.ClientRequestThreadSettingsUpdateRequest
     typealias ThreadMemoryModeSet = Components.Schemas.ClientRequestThreadMemoryModeSetRequest
     typealias ThreadMemoryRead = Components.Schemas.ClientRequestThreadMemoryReadRequest
@@ -72,6 +73,7 @@ public extension AppServerModels.ClientRequest {
     typealias ThreadRead = Components.Schemas.ClientRequestThreadReadRequest
     typealias ThreadReadStateUpdate = Components.Schemas.ClientRequestThreadReadStateUpdateRequest
     typealias ThreadTurnsList = Components.Schemas.ClientRequestThreadTurnsListRequest
+    typealias ThreadMetadataList = Components.Schemas.ClientRequestThreadMetadataListRequest
     typealias ThreadItemsList = Components.Schemas.ClientRequestThreadItemsListRequest
     typealias ThreadItemsRead = Components.Schemas.ClientRequestThreadItemsReadRequest
     typealias ThreadGuardianReview = Components.Schemas.ClientRequestThreadGuardianReviewRequest
@@ -100,6 +102,7 @@ public extension AppServerModels.ClientRequest {
     typealias FsReadFile = Components.Schemas.ClientRequestFsReadFileRequest
     typealias FsWriteFile = Components.Schemas.ClientRequestFsWriteFileRequest
     typealias FsCreateDirectory = Components.Schemas.ClientRequestFsCreateDirectoryRequest
+    typealias FsCreateUniqueDirectory = Components.Schemas.ClientRequestFsCreateUniqueDirectoryRequest
     typealias FsGetMetadata = Components.Schemas.ClientRequestFsGetMetadataRequest
     typealias FsReadDirectory = Components.Schemas.ClientRequestFsReadDirectoryRequest
     typealias FsRemove = Components.Schemas.ClientRequestFsRemoveRequest
@@ -232,6 +235,7 @@ public extension AppServerModels.ClientRequest {
         public typealias ThreadAttachmentOwnerList = Components.Schemas.ThreadAttachmentOwnerListResponse
         public typealias ThreadAttachmentRemove = Components.Schemas.ThreadAttachmentRemoveResponse
         public typealias ThreadSectionMove = Components.Schemas.ThreadSectionMoveResponse
+        public typealias ThreadEnvironmentAttach = Components.Schemas.ThreadEnvironmentAttachResponse
         public typealias ThreadSettingsUpdate = Components.Schemas.ThreadSettingsUpdateResponse
         public typealias ThreadMemoryModeSet = Components.Schemas.ThreadMemoryModeSetResponse
         public typealias ThreadMemoryRead = Components.Schemas.ThreadMemoryReadResponse
@@ -267,6 +271,7 @@ public extension AppServerModels.ClientRequest {
         public typealias ThreadRead = Components.Schemas.ThreadReadResponse
         public typealias ThreadReadStateUpdate = Components.Schemas.ThreadReadStateUpdateResponse
         public typealias ThreadTurnsList = Components.Schemas.ThreadTurnsListResponse
+        public typealias ThreadMetadataList = Components.Schemas.ThreadMetadataListResponse
         public typealias ThreadItemsList = Components.Schemas.ThreadItemsListResponse
         public typealias ThreadItemsRead = Components.Schemas.ThreadItemsReadResponse
         public typealias ThreadGuardianReview = Components.Schemas.ThreadGuardianReviewResponse
@@ -295,6 +300,7 @@ public extension AppServerModels.ClientRequest {
         public typealias FsReadFile = Components.Schemas.FsReadFileResponse
         public typealias FsWriteFile = Components.Schemas.FsWriteFileResponse
         public typealias FsCreateDirectory = Components.Schemas.FsCreateDirectoryResponse
+        public typealias FsCreateUniqueDirectory = Components.Schemas.FsCreateUniqueDirectoryResponse
         public typealias FsGetMetadata = Components.Schemas.FsGetMetadataResponse
         public typealias FsReadDirectory = Components.Schemas.FsReadDirectoryResponse
         public typealias FsRemove = Components.Schemas.FsRemoveResponse
@@ -429,6 +435,7 @@ public extension AppServerModels.ClientRequest {
         case let .threadAttachmentOwnerList(value): value
         case let .threadAttachmentRemove(value): value
         case let .threadSectionMove(value): value
+        case let .threadEnvironmentAttach(value): value
         case let .threadSettingsUpdate(value): value
         case let .threadMemoryModeSet(value): value
         case let .threadMemoryRead(value): value
@@ -464,6 +471,7 @@ public extension AppServerModels.ClientRequest {
         case let .threadRead(value): value
         case let .threadReadStateUpdate(value): value
         case let .threadTurnsList(value): value
+        case let .threadMetadataList(value): value
         case let .threadItemsList(value): value
         case let .threadItemsRead(value): value
         case let .threadGuardianReview(value): value
@@ -492,6 +500,7 @@ public extension AppServerModels.ClientRequest {
         case let .fsReadFile(value): value
         case let .fsWriteFile(value): value
         case let .fsCreateDirectory(value): value
+        case let .fsCreateUniqueDirectory(value): value
         case let .fsGetMetadata(value): value
         case let .fsReadDirectory(value): value
         case let .fsRemove(value): value
@@ -863,6 +872,14 @@ extension Components.Schemas.ClientRequestThreadSectionMoveRequest: ClientReques
     }
 }
 
+extension Components.Schemas.ClientRequestThreadEnvironmentAttachRequest: ClientRequestable {
+    public typealias Params = Components.Schemas.ThreadEnvironmentAttachParams
+    public typealias Response = AppServerModels.ClientRequest.Response.ThreadEnvironmentAttach
+    public static func build(id: Components.Schemas.RequestId, params: Params) -> AppServerModels.ClientRequest {
+        .threadEnvironmentAttach(.init(id: id, method: .allCases.first!, params: params))
+    }
+}
+
 extension Components.Schemas.ClientRequestThreadSettingsUpdateRequest: ClientRequestable {
     public typealias Params = Components.Schemas.ThreadSettingsUpdateParams
     public typealias Response = AppServerModels.ClientRequest.Response.ThreadSettingsUpdate
@@ -1143,6 +1160,14 @@ extension Components.Schemas.ClientRequestThreadTurnsListRequest: ClientRequesta
     }
 }
 
+extension Components.Schemas.ClientRequestThreadMetadataListRequest: ClientRequestable {
+    public typealias Params = Components.Schemas.ThreadMetadataListParams
+    public typealias Response = AppServerModels.ClientRequest.Response.ThreadMetadataList
+    public static func build(id: Components.Schemas.RequestId, params: Params) -> AppServerModels.ClientRequest {
+        .threadMetadataList(.init(id: id, method: .allCases.first!, params: params))
+    }
+}
+
 extension Components.Schemas.ClientRequestThreadItemsListRequest: ClientRequestable {
     public typealias Params = Components.Schemas.ThreadItemsListParams
     public typealias Response = AppServerModels.ClientRequest.Response.ThreadItemsList
@@ -1364,6 +1389,14 @@ extension Components.Schemas.ClientRequestFsCreateDirectoryRequest: ClientReques
     public typealias Response = AppServerModels.ClientRequest.Response.FsCreateDirectory
     public static func build(id: Components.Schemas.RequestId, params: Params) -> AppServerModels.ClientRequest {
         .fsCreateDirectory(.init(id: id, method: .allCases.first!, params: params))
+    }
+}
+
+extension Components.Schemas.ClientRequestFsCreateUniqueDirectoryRequest: ClientRequestable {
+    public typealias Params = Components.Schemas.FsCreateUniqueDirectoryParams
+    public typealias Response = AppServerModels.ClientRequest.Response.FsCreateUniqueDirectory
+    public static func build(id: Components.Schemas.RequestId, params: Params) -> AppServerModels.ClientRequest {
+        .fsCreateUniqueDirectory(.init(id: id, method: .allCases.first!, params: params))
     }
 }
 
@@ -1904,7 +1937,7 @@ extension Components.Schemas.ClientRequestAccountUsageReadRequest: ClientRequest
 }
 
 extension Components.Schemas.ClientRequestAccountVoiceSettingsReadRequest: ClientRequestable {
-    public typealias Params = OpenAPIRuntime.OpenAPIValueContainer?
+    public typealias Params = Components.Schemas.AccountVoiceSettingsReadParams?
     public typealias Response = AppServerModels.ClientRequest.Response.AccountVoiceSettingsRead
     public static func build(id: Components.Schemas.RequestId, params: Params) -> AppServerModels.ClientRequest {
         .accountVoiceSettingsRead(.init(id: id, method: .allCases.first!, params: params))
