@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.177.0 — 2026-12-11
+
+- Verified all 495 experimental schema files exported by official
+  `@openai/codex@0.177.0` against clean public tag `rust-v0.177.0`, peeled
+  commit `bc9a4ef2a0554de1e1f8f31733098cf4879efcab`. Five files changed with
+  no additions or removals. RPC methods and response mappings are unchanged.
+- `ThreadTurnMetadataRecord` becomes a discriminated union containing steering
+  input, inline-image references, attachment paths, and web-search facts.
+  Callers using its former single-structure initializer/properties must handle
+  the new cases. Metadata preserves client message IDs and unsigned content
+  indexes without copying inline-image bytes into the record.
+- OpenTelemetry adds the managed `gateway` exporter using its saved OAuth
+  login. A narrow generation overlay appends this disjoint string alternative,
+  retaining historical Swift `case1`/`case2`/`case3` names and HTTP/gRPC nested
+  payloads. Gateway is `case4`. The pristine upstream export stays unchanged.
+- Passed idempotent generation, nine generator tests, the library build, all
+  75 Swift tests, diff checks, and exact CLI initialize, authenticated account,
+  usage, and empty thread-list smoke. New tests cover all four metadata forms,
+  the full `UInt32` index boundary, cross-platform attachment paths, exporter
+  wire formats, stable historical constructors, and overlay idempotency.
+  `Package.resolved` is unchanged and temporary smoke credentials were removed.
+  Live gateway export, saved metadata extraction, steering, and turn listing
+  were unexercised.
+
 ## 0.176.1 — 2026-12-11
 
 - Verified all 495 experimental schema files exported by official

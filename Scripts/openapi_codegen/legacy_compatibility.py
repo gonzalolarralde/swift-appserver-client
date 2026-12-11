@@ -32,3 +32,13 @@ def retain_legacy_symbols(document: dict[str, Any]) -> None:
                 reference = f"#/components/schemas/{name}"
                 schemas[union]["oneOf"].append({"$ref": reference})
                 discriminator["mapping"][value] = reference
+
+    # The gateway string is disjoint from the older exporter alternatives.
+    # Append it so generated HTTP/gRPC case numbers and nested payload names
+    # remain stable, without modifying the pristine upstream JSON Schema.
+    exporter = schemas.get("OtelExporter", {})
+    variants = exporter.get("oneOf", [])
+    gateway = [variant for variant in variants
+               if variant.get("type") == "string" and variant.get("enum") == ["gateway"]]
+    if gateway:
+        exporter["oneOf"] = [variant for variant in variants if variant not in gateway] + gateway

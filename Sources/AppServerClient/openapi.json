@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Codex App Server Protocol",
-    "version": "0.176.1"
+    "version": "0.177.0"
   },
   "paths": {},
   "components": {
@@ -26835,6 +26835,13 @@
             ],
             "title": "OtlpGrpcOtelExporter",
             "type": "object"
+          },
+          {
+            "description": "Binary OTLP/HTTP to the managed inference gateway using its saved OAuth login.",
+            "enum": [
+              "gateway"
+            ],
+            "type": "string"
           }
         ]
       },
@@ -32199,6 +32206,85 @@
         "title": "ThreadMemoryReadResponse",
         "type": "object"
       },
+      "ThreadTurnMetadataRecordSteerThreadTurnMetadataRecord": {
+        "properties": {
+          "clientId": {
+            "description": "Original message ID supplied by the client, only at content index zero.",
+            "type": "string",
+            "nullable": true
+          },
+          "contentIndex": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "input": {
+            "$ref": "#/components/schemas/UserInput"
+          },
+          "type": {
+            "enum": [
+              "steer"
+            ],
+            "title": "SteerThreadTurnMetadataRecordType",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contentIndex",
+          "input",
+          "type"
+        ],
+        "title": "SteerThreadTurnMetadataRecord",
+        "type": "object"
+      },
+      "ThreadTurnMetadataRecordSteerInlineImageThreadTurnMetadataRecord": {
+        "description": "Read the original steering input at this index for preview bytes.",
+        "properties": {
+          "clientId": {
+            "description": "Original message ID supplied by the client, only at content index zero.",
+            "type": "string",
+            "nullable": true
+          },
+          "contentIndex": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": {
+            "enum": [
+              "steerInlineImage"
+            ],
+            "title": "SteerInlineImageThreadTurnMetadataRecordType",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contentIndex",
+          "type"
+        ],
+        "title": "SteerInlineImageThreadTurnMetadataRecord",
+        "type": "object"
+      },
+      "ThreadTurnMetadataRecordAttachmentThreadTurnMetadataRecord": {
+        "properties": {
+          "path": {
+            "$ref": "#/components/schemas/LegacyAppPathString"
+          },
+          "type": {
+            "enum": [
+              "attachment"
+            ],
+            "title": "AttachmentThreadTurnMetadataRecordType",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "type"
+        ],
+        "title": "AttachmentThreadTurnMetadataRecord",
+        "type": "object"
+      },
       "ThreadTurnSearchLink": {
         "properties": {
           "title": {
@@ -32214,7 +32300,7 @@
         ],
         "type": "object"
       },
-      "ThreadTurnMetadataRecord": {
+      "ThreadTurnMetadataRecordWebSearchThreadTurnMetadataRecord": {
         "description": "Search occurrences and result links can span multiple entries for the same item.",
         "properties": {
           "links": {
@@ -32253,6 +32339,31 @@
         ],
         "title": "WebSearchThreadTurnMetadataRecord",
         "type": "object"
+      },
+      "ThreadTurnMetadataRecord": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ThreadTurnMetadataRecordSteerThreadTurnMetadataRecord"
+          },
+          {
+            "$ref": "#/components/schemas/ThreadTurnMetadataRecordSteerInlineImageThreadTurnMetadataRecord"
+          },
+          {
+            "$ref": "#/components/schemas/ThreadTurnMetadataRecordAttachmentThreadTurnMetadataRecord"
+          },
+          {
+            "$ref": "#/components/schemas/ThreadTurnMetadataRecordWebSearchThreadTurnMetadataRecord"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "steer": "#/components/schemas/ThreadTurnMetadataRecordSteerThreadTurnMetadataRecord",
+            "steerInlineImage": "#/components/schemas/ThreadTurnMetadataRecordSteerInlineImageThreadTurnMetadataRecord",
+            "attachment": "#/components/schemas/ThreadTurnMetadataRecordAttachmentThreadTurnMetadataRecord",
+            "webSearch": "#/components/schemas/ThreadTurnMetadataRecordWebSearchThreadTurnMetadataRecord"
+          }
+        }
       },
       "ThreadMetadataEntry": {
         "properties": {

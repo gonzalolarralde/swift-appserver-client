@@ -54,6 +54,21 @@ class LegacyCompatibilityTests(unittest.TestCase):
         self.assertEqual(schemas["ServerRequest"]["oneOf"], [])
         self.assertEqual(schemas["ThreadRealtimeItem"]["oneOf"], [])
 
+    def test_gateway_exporter_does_not_renumber_existing_swift_payloads(self):
+        previous = [
+            {"type": "string", "enum": ["none", "statsig"]},
+            {"type": "object", "properties": {"otlp-http": {"type": "object"}}},
+            {"type": "object", "properties": {"otlp-grpc": {"type": "object"}}},
+        ]
+        gateway = {"type": "string", "enum": ["gateway"], "description": "Managed gateway"}
+        schemas = self.document["components"]["schemas"]
+        schemas["OtelExporter"] = {"oneOf": [previous[0], gateway, *previous[1:]]}
+        retain_legacy_symbols(self.document)
+        self.assertEqual(schemas["OtelExporter"], {"oneOf": previous + [gateway]})
+        once = copy.deepcopy(self.document)
+        retain_legacy_symbols(self.document)
+        self.assertEqual(self.document, once)
+
 
 if __name__ == "__main__":
     unittest.main()
