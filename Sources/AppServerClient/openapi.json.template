@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Codex App Server Protocol",
-    "version": "0.177.1"
+    "version": "0.177.3"
   },
   "paths": {},
   "components": {
