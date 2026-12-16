@@ -6,6 +6,7 @@ from openapi_codegen.common import UnionCase, UnionMapping, pascal_case
 
 
 RESPONSE_OVERRIDES = {
+    "ClientRequestThreadImagesReadRequest": "ThreadImageReadResponse",
     "ClientRequestThreadSearchStreamRequest": "ThreadSearchResponse",
     "ClientRequestThreadSearchStreamCancelRequest": "ThreadSearchCancelResponse",
     "ClientRequestModelProviderDefaultSetRequest": "ConfigWriteResponse",
@@ -34,6 +35,7 @@ RESPONSE_OVERRIDES = {
     "ClientRequestAccountBedrockCheckGovCloudRequirementsRequest": "BedrockCheckGovCloudRequirementsResponse",
     "ClientRequestAccountGcpSetupRequest": "GcpSetupResponse",
     "ClientRequestAccountSessionListRequest": "AccountSessionsResponse",
+    "ClientRequestAccountSessionAddRequest": "AccountSessionsAddResponse",
     "ClientRequestAccountSessionSwitchRequest": "AccountSessionsSwitchResponse",
     "ClientRequestConfigValueWriteRequest": "ConfigWriteResponse",
     "ClientRequestConfigBatchWriteRequest": "ConfigWriteResponse",

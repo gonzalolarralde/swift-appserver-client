@@ -18,6 +18,8 @@ class SharedResponseMappingTests(unittest.TestCase):
             ("ClientRequestThreadSearchStreamRequest", "ThreadSearchResponse"),
             ("ClientRequestThreadSearchStreamCancelRequest", "ThreadSearchCancelResponse"),
             ("ClientRequestModelProviderDefaultSetRequest", "ConfigWriteResponse"),
+            ("ClientRequestThreadImagesReadRequest", "ThreadImageReadResponse"),
+            ("ClientRequestAccountSessionAddRequest", "AccountSessionsAddResponse"),
         ):
             with self.subTest(component=component):
                 introspector = SchemaIntrospector({"components": {"schemas": {response: {}}}})
@@ -44,6 +46,22 @@ class MultiTypeSchemaTests(unittest.TestCase):
 
 
 class SharedUnionPropertyTests(unittest.TestCase):
+    def test_inline_union_preserves_lifecycle_fields_inside_anyof(self):
+        bundler = Bundler(Path(__file__))
+        variants = [{"type": "object", "properties": {"type": {"const": tag}}, "required": ["type"]}
+                    for tag in ("userMessage", "imageGeneration")]
+        output = bundler.normalize_schema({"anyOf": [{
+            "type": "object", "oneOf": variants,
+            "properties": {"startedAtMs": {"type": "integer", "format": "int64"}},
+            "required": ["startedAtMs"],
+        }]}, base_path=Path(__file__))
+        self.assertEqual(output, {"anyOf": [{"oneOf": [
+            {"type": "object", "properties": {
+                "type": {"enum": [tag]}, "startedAtMs": {"type": "integer", "format": "int64"}},
+             "required": ["type", "startedAtMs"]}
+            for tag in ("userMessage", "imageGeneration")
+        ]}]})
+
     def test_common_properties_and_requirements_reach_each_tagged_object(self):
         bundler = Bundler(Path(__file__))
         schema = {

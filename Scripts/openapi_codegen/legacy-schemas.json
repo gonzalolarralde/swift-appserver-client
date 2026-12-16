@@ -1,9 +1,108 @@
 {
-  "description": "Swift source-compatibility only. Historical normalized schemas from SDK 0.155.1 (rollback and Windows field), 0.157.1 (plugin models), 0.161.0 (namespace capability), 0.170.0 (clock request and project position), 0.171.0 (session-end input history), and 0.172.0 (client search provider). Not part of the current upstream wire contract.",
+  "description": "Swift source-compatibility only. Historical normalized schemas from SDK 0.155.1 (rollback and Windows field), 0.157.1 (plugin models), 0.161.0 (namespace capability), 0.170.0 (clock request and project position), 0.171.0 (session-end input history), 0.172.0 (client search provider), and 0.177.4 (history entry/turn names). Not part of the current upstream wire contract.",
   "unionComponents": {
     "ThreadRealtimeItem": ["ThreadRealtimeItemSessionEndInputSavedThreadRealtimeItem"]
   },
   "components": {
+    "ThreadItemEntry": {
+      "properties": {
+        "completedAtMs": {
+          "description": "Unix timestamp (milliseconds) when the item completed, if recorded by the producer.",
+          "format": "int64",
+          "type": "integer",
+          "nullable": true
+        },
+        "item": {
+          "$ref": "#/components/schemas/ThreadItem"
+        },
+        "outputDeferred": {
+          "description": "The saved output was omitted. Fetch the complete item with `thread/items/read`.",
+          "type": "boolean"
+        },
+        "startedAtMs": {
+          "description": "Unix timestamp (milliseconds) when the item started, if recorded by the producer.",
+          "format": "int64",
+          "type": "integer",
+          "nullable": true
+        },
+        "turnId": {
+          "description": "Turn containing this item.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item",
+        "turnId"
+      ],
+      "type": "object",
+      "deprecated": true,
+      "description": "Historical history shape before deferred images in Codex 0.178.0. Current list responses use ThreadListEntry / ThreadListTurn."
+    },
+    "ThreadTurnsListTurn": {
+      "properties": {
+        "clientTurnId": {
+          "description": "Opaque identifier supplied by the caller when starting this turn, if any.",
+          "type": "string",
+          "nullable": true
+        },
+        "completedAt": {
+          "description": "Unix timestamp (in seconds) when the turn completed.",
+          "format": "int64",
+          "type": "integer",
+          "nullable": true
+        },
+        "durationMs": {
+          "description": "Duration between turn start and completion in milliseconds, if known.",
+          "format": "int64",
+          "type": "integer",
+          "nullable": true
+        },
+        "error": {
+          "$ref": "#/components/schemas/TurnError"
+        },
+        "id": {
+          "description": "Identifier for this turn. Codex-generated turn IDs are UUIDv7.",
+          "type": "string"
+        },
+        "items": {
+          "description": "Thread items currently included in this turn payload.",
+          "items": {
+            "$ref": "#/components/schemas/ThreadItem"
+          },
+          "type": "array"
+        },
+        "itemsView": {
+          "$ref": "#/components/schemas/TurnItemsView",
+          "default": "full",
+          "description": "Describes how much of `items` has been loaded for this turn."
+        },
+        "metadata": {
+          "$ref": "#/components/schemas/ThreadTurnMetadataPage"
+        },
+        "rootTurnId": {
+          "description": "ID of the first turn in the chain of work that led to this turn. Pass this as `rootTurnId` when starting work on behalf of this turn. May be null in older history or a `review/start` response.",
+          "type": "string",
+          "nullable": true
+        },
+        "startedAt": {
+          "description": "Unix timestamp (in seconds) when the turn started.",
+          "format": "int64",
+          "type": "integer",
+          "nullable": true
+        },
+        "status": {
+          "$ref": "#/components/schemas/TurnStatus"
+        }
+      },
+      "required": [
+        "id",
+        "items",
+        "status"
+      ],
+      "type": "object",
+      "deprecated": true,
+      "description": "Historical history shape before deferred images in Codex 0.178.0. Current list responses use ThreadListEntry / ThreadListTurn."
+    },
     "DynamicToolCallResponse": {
       "$ref": "#/components/schemas/DynamicToolCallContentItems",
       "description": "Historical Swift name for the content-items payload of DynamicToolCallResult."

@@ -45,7 +45,7 @@ func metadataPagesPreserveSearchFactsAndContinuationAcrossUnavailableTurns(_ jso
     let data = Data(#"{"data":[{"id":"turn","items":[],"status":"completed","clientTurnId":"caller-turn","metadata":{"data":[],"nextCursor":"facts-page"}}],"nextCursor":"turns-page"}"#.utf8)
     let value: AppServerModels.ClientRequest.ThreadTurnsList.Response =
         try JSONDecoder().decode(Components.Schemas.ThreadTurnsListResponse.self, from: data)
-    let _: [Components.Schemas.ThreadTurnsListTurn] = value.data
+    let _: [Components.Schemas.ThreadListTurn] = value.data
     #expect(try JSONSerialization.jsonObject(with: JSONEncoder().encode(value)) as? NSDictionary ==
         JSONSerialization.jsonObject(with: data) as? NSDictionary)
     #expect(try JSONDecoder().decode(Components.Schemas.ThreadTurnsListResponse.self, from: JSONEncoder().encode(value)) == value)

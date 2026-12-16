@@ -110,6 +110,17 @@ class Bundler:
         if not isinstance(value, dict):
             return value
 
+        # Inline tagged unions need the same flat-field preservation as named
+        # components (for example deferred image items nested inside anyOf).
+        if value.get("properties") and self.discriminator_key_for_schema("inline", value):
+            value = copy.deepcopy(value)
+            value["oneOf"] = [self.with_shared_union_properties("inline", value, variant)
+                              for variant in value["oneOf"]]
+            value.pop("properties", None)
+            value.pop("required", None)
+            if value.get("type") == "object":
+                value.pop("type")
+
         if "$ref" in value and self.is_external_ref(value["$ref"]):
             imported_ref = self.import_external_ref(
                 value["$ref"],
@@ -616,16 +627,7 @@ class Bundler:
             # The Swift generator ignores object fields beside a union. Move
             # common fields into each tagged object without weakening a choice.
             if shared_properties:
-                variant = copy.deepcopy(variant)
-                properties = variant.setdefault("properties", {})
-                for key, shared in shared_properties.items():
-                    if key in properties and properties[key] != shared:
-                        raise ValueError(f"{name} has conflicting shared property {key}")
-                    properties[key] = copy.deepcopy(shared)
-                if schema.get("required"):
-                    variant["required"] = list(dict.fromkeys([
-                        *variant.get("required", []), *schema["required"],
-                    ]))
+                variant = self.with_shared_union_properties(name, schema, variant)
             discriminator_value = self.discriminator_value_for_variant(
                 name,
                 index,
@@ -661,6 +663,19 @@ class Bundler:
             "mapping": mapping,
         }
         return self.normalize_nullable(output)
+
+    def with_shared_union_properties(self, name: str, schema: dict, variant: dict) -> dict:
+        variant = copy.deepcopy(variant)
+        properties = variant.setdefault("properties", {})
+        for key, shared in schema["properties"].items():
+            if key in properties and properties[key] != shared:
+                raise ValueError(f"{name} has conflicting shared property {key}")
+            properties[key] = copy.deepcopy(shared)
+        if schema.get("required"):
+            variant["required"] = list(dict.fromkeys([
+                *variant.get("required", []), *schema["required"],
+            ]))
+        return variant
 
     def discriminator_value_for_variant(
         self,

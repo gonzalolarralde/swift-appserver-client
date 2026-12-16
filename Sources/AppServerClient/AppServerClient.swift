@@ -70,7 +70,7 @@ public actor AppServerClient<Connection: AppServerConnection> {
             clientInfo: .init(
                 name: "swift-appserver-client",
                 title: "Swift AppServer Client",
-                version: "0.177.4"
+                version: "0.178.0"
             )
         )
     }

@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.178.0 — 2026-12-16
+
+- Verified all 499 experimental schema files exported by official
+  `@openai/codex@0.178.0` against clean public tag `rust-v0.178.0`, peeled
+  commit `1009efd55b938f3e7c7e04d2ca19e4e54b2d389d`. Four files were added,
+  34 changed, and none removed relative to `0.177.4`.
+- Added `thread/images/read`, deferred image references, selective deferred
+  tool output, and `itemsRevision` cache-consistency guidance. Current history
+  responses use `ThreadListEntry` / `ThreadListTurn` with `ThreadListItem`
+  instead of `ThreadItemEntry` / `ThreadTurnsListTurn` with `ThreadItem`.
+  The old names remain deprecated for older payloads; migrate current response
+  consumers and update exhaustive request/metadata switches.
+- Added `accountSession/add` browser login and account-switching capability,
+  workspace access/deactivation/FedRAMP flags, opt-in workspace roots for
+  command/MCP hooks, and `gatewaySpendLimitExceeded`. Turn-start metadata
+  documents the WebSocket client-session attribution exception and patch precedence.
+- Expanded saved metadata with file edits, agent activity, MCP resources and
+  provider attribution, generated-image status, and tool cards for Pages,
+  Drive, Sites, browser/computer use, tasks, automations, and environments.
+- Repaired both new RPC response-name mappings and preserved flat lifecycle
+  timestamps inside inline deferred-image unions. Added full-range `UInt64`
+  browser tab IDs and sparse Sites updates that distinguish omission, null,
+  and a supplied value for `has_mcp` and `schedule_suggestion`. Sites receipt
+  publication fields live in `receipt.publication` while remaining flat on the wire.
+- Passed idempotent generation, ten generator tests, the library build, all
+  85 Swift tests, diff checks, exact source-bundle verification, and exact CLI
+  initialize, authenticated account, usage, and empty thread-list smoke.
+  `Package.resolved` is unchanged and temporary smoke credentials were removed.
+  New features have codec coverage; live image fetching, account-add login,
+  tool execution, and turn listing were not exercised.
+
 ## 0.177.4 — 2026-12-13
 
 - Verified all 495 experimental schema files exported by official

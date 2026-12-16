@@ -76,6 +76,7 @@ public extension AppServerModels.ClientRequest {
     typealias ThreadMetadataList = Components.Schemas.ClientRequestThreadMetadataListRequest
     typealias ThreadItemsList = Components.Schemas.ClientRequestThreadItemsListRequest
     typealias ThreadItemsRead = Components.Schemas.ClientRequestThreadItemsReadRequest
+    typealias ThreadImagesRead = Components.Schemas.ClientRequestThreadImagesReadRequest
     typealias ThreadGuardianReview = Components.Schemas.ClientRequestThreadGuardianReviewRequest
     typealias ThreadInjectItems = Components.Schemas.ClientRequestThreadInjectItemsRequest
     typealias ThreadPrepareApprovedPlan = Components.Schemas.ClientRequestThreadPrepareApprovedPlanRequest
@@ -163,6 +164,7 @@ public extension AppServerModels.ClientRequest {
     typealias AccountGcpSetup = Components.Schemas.ClientRequestAccountGcpSetupRequest
     typealias AccountBedrockCheckGovCloudRequirements = Components.Schemas.ClientRequestAccountBedrockCheckGovCloudRequirementsRequest
     typealias AccountLoginCancel = Components.Schemas.ClientRequestAccountLoginCancelRequest
+    typealias AccountSessionAdd = Components.Schemas.ClientRequestAccountSessionAddRequest
     typealias AccountSessionList = Components.Schemas.ClientRequestAccountSessionListRequest
     typealias AccountSessionSwitch = Components.Schemas.ClientRequestAccountSessionSwitchRequest
     typealias AccountLogout = Components.Schemas.ClientRequestAccountLogoutRequest
@@ -274,6 +276,7 @@ public extension AppServerModels.ClientRequest {
         public typealias ThreadMetadataList = Components.Schemas.ThreadMetadataListResponse
         public typealias ThreadItemsList = Components.Schemas.ThreadItemsListResponse
         public typealias ThreadItemsRead = Components.Schemas.ThreadItemsReadResponse
+        public typealias ThreadImagesRead = Components.Schemas.ThreadImageReadResponse
         public typealias ThreadGuardianReview = Components.Schemas.ThreadGuardianReviewResponse
         public typealias ThreadInjectItems = Components.Schemas.ThreadInjectItemsResponse
         public typealias ThreadPrepareApprovedPlan = Components.Schemas.ThreadPrepareApprovedPlanResponse
@@ -361,6 +364,7 @@ public extension AppServerModels.ClientRequest {
         public typealias AccountGcpSetup = Components.Schemas.GcpSetupResponse
         public typealias AccountBedrockCheckGovCloudRequirements = Components.Schemas.BedrockCheckGovCloudRequirementsResponse
         public typealias AccountLoginCancel = Components.Schemas.CancelLoginAccountResponse
+        public typealias AccountSessionAdd = Components.Schemas.AccountSessionsAddResponse
         public typealias AccountSessionList = Components.Schemas.AccountSessionsResponse
         public typealias AccountSessionSwitch = Components.Schemas.AccountSessionsSwitchResponse
         public typealias AccountLogout = Components.Schemas.LogoutAccountResponse
@@ -474,6 +478,7 @@ public extension AppServerModels.ClientRequest {
         case let .threadMetadataList(value): value
         case let .threadItemsList(value): value
         case let .threadItemsRead(value): value
+        case let .threadImagesRead(value): value
         case let .threadGuardianReview(value): value
         case let .threadInjectItems(value): value
         case let .threadPrepareApprovedPlan(value): value
@@ -561,6 +566,7 @@ public extension AppServerModels.ClientRequest {
         case let .accountGcpSetup(value): value
         case let .accountBedrockCheckGovCloudRequirements(value): value
         case let .accountLoginCancel(value): value
+        case let .accountSessionAdd(value): value
         case let .accountSessionList(value): value
         case let .accountSessionSwitch(value): value
         case let .accountLogout(value): value
@@ -1181,6 +1187,14 @@ extension Components.Schemas.ClientRequestThreadItemsReadRequest: ClientRequesta
     public typealias Response = AppServerModels.ClientRequest.Response.ThreadItemsRead
     public static func build(id: Components.Schemas.RequestId, params: Params) -> AppServerModels.ClientRequest {
         .threadItemsRead(.init(id: id, method: .allCases.first!, params: params))
+    }
+}
+
+extension Components.Schemas.ClientRequestThreadImagesReadRequest: ClientRequestable {
+    public typealias Params = Components.Schemas.ThreadImageReadParams
+    public typealias Response = AppServerModels.ClientRequest.Response.ThreadImagesRead
+    public static func build(id: Components.Schemas.RequestId, params: Params) -> AppServerModels.ClientRequest {
+        .threadImagesRead(.init(id: id, method: .allCases.first!, params: params))
     }
 }
 
@@ -1877,6 +1891,14 @@ extension Components.Schemas.ClientRequestAccountLoginCancelRequest: ClientReque
     public typealias Response = AppServerModels.ClientRequest.Response.AccountLoginCancel
     public static func build(id: Components.Schemas.RequestId, params: Params) -> AppServerModels.ClientRequest {
         .accountLoginCancel(.init(id: id, method: .allCases.first!, params: params))
+    }
+}
+
+extension Components.Schemas.ClientRequestAccountSessionAddRequest: ClientRequestable {
+    public typealias Params = Components.Schemas.AccountSessionsAddParams
+    public typealias Response = AppServerModels.ClientRequest.Response.AccountSessionAdd
+    public static func build(id: Components.Schemas.RequestId, params: Params) -> AppServerModels.ClientRequest {
+        .accountSessionAdd(.init(id: id, method: .allCases.first!, params: params))
     }
 }
 

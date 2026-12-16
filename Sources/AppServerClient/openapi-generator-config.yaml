@@ -4,6 +4,9 @@ accessModifier: public
 namingStrategy: idiomatic
 typeOverrides:
   schemas:
+    BrowserTab: BrowserTabValue
+    SiteReceipt: SiteReceiptValue
+    SitePublication: SitePublicationValue
     DynamicToolCallResult: DynamicToolCallResultValue
     McpServerStatusUpdatedNotification: McpServerStatusUpdatedNotificationValue
     FsGetMetadataResponse: FsGetMetadataResponseValue

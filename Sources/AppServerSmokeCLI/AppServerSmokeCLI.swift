@@ -243,7 +243,25 @@ private func itemKind(_ item: Components.Schemas.ThreadItem) -> String {
     }
 }
 
-private func describeItemBreakdown(_ items: [Components.Schemas.ThreadItem]) -> String {
+private func describeItem(_ item: Components.Schemas.ThreadListItem) -> String {
+    if let value = item.value1 { return describeItem(value) }
+    switch item.value2 {
+    case .case1(let message): return "user input: \(message.content.count) part(s), deferred images"
+    case .case2(let image): return "deferred image generation: \(image.status)"
+    case nil: return "empty history item"
+    }
+}
+
+private func itemKind(_ item: Components.Schemas.ThreadListItem) -> String {
+    if let value = item.value1 { return itemKind(value) }
+    switch item.value2 {
+    case .case1: return "user"
+    case .case2: return "image-gen"
+    case nil: return "empty"
+    }
+}
+
+private func describeItemBreakdown(_ items: [Components.Schemas.ThreadListItem]) -> String {
     let counts = Dictionary(grouping: items, by: itemKind).mapValues(\.count)
     let summary = counts
         .sorted { $0.key < $1.key }

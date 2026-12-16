@@ -22,8 +22,8 @@ models under `Sources/AppServerClient/Models/TypeOverrides`.
 
 ## Compatibility
 
-Release `0.177.4` is generated from the experimental app-server schema exposed
-by the stable public Codex tag `rust-v0.177.4`. App-server experimental APIs can
+Release `0.178.0` is generated from the experimental app-server schema exposed
+by the stable public Codex tag `rust-v0.178.0`. App-server experimental APIs can
 change between Codex releases, so matching these versions is recommended.
 
 ### Deprecated compatibility APIs
@@ -113,7 +113,7 @@ Gateway OAuth login accepts a config-server `target` only on the dedicated
 includes the startup handoff payload model; its normal stdio connection does
 not orchestrate that separate startup flow.
 
-In `0.177.4`, answer dynamic tool calls with `DynamicToolCallResult`: content
+In `0.178.0`, answer dynamic tool calls with `DynamicToolCallResult`: content
 items, structured JSON (including null), or an error message. Exactly one
 representation is allowed, and errors encode `success: false`. The historical
 `DynamicToolCallResponse` name aliases the content-items payload, and the result
@@ -157,6 +157,26 @@ and web-search facts. Handle all four cases. The OpenTelemetry exporter adds
 managed `gateway` routing. Its Swift representation keeps the historical
 `case1`/`case2`/`case3` payloads and appends the new gateway as `case4`.
 
+Release `0.178.0` adds `accountSession/add` for browser login to another
+ChatGPT account, plus `thread/images/read` to resolve deferred history images.
+History list/read responses now use `ThreadListEntry` and `ThreadListTurn`,
+whose items are `ThreadListItem`: `value1` contains an ordinary `ThreadItem`,
+while `value2` contains a user message or generated image with image references.
+Set `deferImages` to opt into references; item reads can also defer selected
+tool output. Historical `ThreadItemEntry` / `ThreadTurnsListTurn` names remain
+deprecated for decoding older payloads, but current response arrays use the new
+types. Cached history reuse requires matching, non-null `itemsRevision` values
+and the ordering, completion, pagination, and output-option checks documented
+on the generated response types.
+
+Saved metadata adds agent activity, file edits, MCP resource/provider facts,
+tool cards, and generated-image status; update exhaustive metadata switches.
+Browser tab IDs use `UInt64`. Sites receipts expose flattened wire fields
+through `receipt.publication`; `hasMcp` and `scheduleSuggestion` use
+`SiteUpdate` (`unchanged`, `clear`, or `set`) to preserve sparse updates.
+Workspace sessions can report access, deactivation, and FedRAMP compliance;
+hooks can include workspace roots, and error codes add `gatewaySpendLimitExceeded`.
+
 ## Requirements
 
 Starting in `0.167.0`, audio user inputs and input-audio content can carry a
@@ -169,7 +189,7 @@ Approval switches must handle `humanCommand`; only opt into
 one-time decisions.
 
 - Swift 6.2 or newer.
-- Codex `0.177.4` must be available on `PATH` for the stdio connection and smoke
+- Codex `0.178.0` must be available on `PATH` for the stdio connection and smoke
   executable.
 - `codex app-server` must be supported by the installed Codex CLI.
 
@@ -221,7 +241,7 @@ Prefer the matching tagged release:
 dependencies: [
     .package(
         url: "https://github.com/gonzalolarralde/swift-appserver-client.git",
-        exact: "0.177.4"
+        exact: "0.178.0"
     ),
 ],
 ```
@@ -413,5 +433,5 @@ swift build --target AppServerClient
 - Requests whose protocol `params` are null support `send(request:)` without a
   `with:` argument.
 - The generated `multiAgentMode` fields are retained for wire compatibility,
-  but Codex `0.177.4` ignores them and derives proactive delegation from Ultra
+  but Codex `0.178.0` ignores them and derives proactive delegation from Ultra
   reasoning effort.

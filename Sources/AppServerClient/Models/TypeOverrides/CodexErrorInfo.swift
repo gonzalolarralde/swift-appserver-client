@@ -27,6 +27,7 @@ public enum CodexErrorInfoValue: Codable, Hashable, Sendable {
         case apiKeySpendLimitExceeded
         case projectSpendLimitExceeded
         case organizationSpendLimitExceeded
+        case gatewaySpendLimitExceeded
         case rateLimitExceeded
         case flexUnavailable
         case serverOverloaded
