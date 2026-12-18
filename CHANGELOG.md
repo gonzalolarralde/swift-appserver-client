@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.179.0 — 2026-12-18
+
+- Verified all 499 experimental schema files exported by official
+  `@openai/codex@0.179.0` against clean public tag `rust-v0.179.0`, peeled
+  commit `def35dcf1e9d26e96d542cbe87d9db15d088cb6b`. Eight files changed
+  relative to `0.178.0`; none were added or removed.
+- Added experimental `isolatedDynamicTools` to thread startup and its response.
+  The host requires explicit base/developer instructions; clients can inspect
+  the response flag to confirm the requested isolation was applied. Both Swift
+  fields remain optional for older servers and omitted/default-false values.
+- Managed requirements now expose ordered `workspaceAnnouncements` with stable
+  IDs, messages, and optional title/dismiss-button labels. Missing/null lists
+  mean no configured announcements. Approval documentation clarifies that a
+  sandbox retry retains its `itemId` but receives a separate opaque `approvalId`;
+  clients must answer each callback independently.
+- Regenerated models and updated compatibility metadata. No RPC was added or
+  removed, and no generator or hand-written compatibility repair was needed.
+  Added codec coverage for isolated startup flags, old-server omissions, and
+  announcement ordering/presentation fields.
+- Passed idempotent generation, ten generator tests, the library build, all
+  88 Swift tests, diff checks, exact source-bundle verification, and exact CLI
+  initialize, authenticated account, usage, and empty thread-list smoke.
+  `Package.resolved` is unchanged and temporary smoke credentials were removed.
+  Live isolated-thread execution, managed announcement delivery, sandbox retry
+  approvals, and turn listing were not exercised.
+
 ## 0.178.0 — 2026-12-16
 
 - Verified all 499 experimental schema files exported by official

@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Codex App Server Protocol",
-    "version": "0.178.0"
+    "version": "0.179.0"
   },
   "paths": {},
   "components": {
@@ -676,6 +676,10 @@
           },
           "historyMode": {
             "$ref": "#/components/schemas/ThreadHistoryMode"
+          },
+          "isolatedDynamicTools": {
+            "description": "Start a fresh ephemeral thread without inherited instructions, MCP or built-in tools.",
+            "type": "boolean"
           },
           "mockExperimentalField": {
             "description": "Test-only experimental field used to validate experimental gating and schema filtering behavior in a stable way.",
@@ -13953,7 +13957,7 @@
             "$ref": "#/components/schemas/AdditionalPermissionProfile"
           },
           "approvalId": {
-            "description": "Unique identifier for this specific approval callback.\n\nFor regular shell/unified_exec approvals, this is null.\n\nFor zsh-exec-bridge subcommand approvals, multiple callbacks can belong to one parent `itemId`, so `approvalId` is a distinct opaque callback id (a UUID) used to disambiguate routing. Stdin approvals also use a distinct callback id; inspect `kind` to distinguish them.",
+            "description": "Unique identifier for this specific approval callback.\n\nA regular initial command approval uses null. A sandbox retry keeps the same `itemId` and gets its own opaque `approvalId`.\n\nFor zsh-exec-bridge subcommand approvals, multiple callbacks can belong to one parent `itemId`, so `approvalId` is a distinct opaque callback id (a UUID) used to disambiguate routing. Stdin approvals also use a distinct callback id; inspect `kind` to distinguish them.",
             "type": "string",
             "nullable": true
           },
@@ -27078,6 +27082,29 @@
         },
         "type": "object"
       },
+      "WorkspaceAnnouncement": {
+        "properties": {
+          "buttonLabel": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "message"
+        ],
+        "type": "object"
+      },
       "ConfigRequirements": {
         "properties": {
           "additionalDeveloperInstructions": {
@@ -27240,6 +27267,13 @@
             "nullable": true,
             "deprecated": true,
             "description": "Removed by Codex 0.156.0; current servers do not report this value."
+          },
+          "workspaceAnnouncements": {
+            "description": "Managed workspace announcements in display order.",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceAnnouncement"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -34807,6 +34841,10 @@
               "$ref": "#/components/schemas/LegacyAppPathString"
             },
             "type": "array"
+          },
+          "isolatedDynamicTools": {
+            "description": "True only when the host applied the requested dynamic-only startup policy.",
+            "type": "boolean"
           },
           "model": {
             "type": "string"

@@ -22,8 +22,8 @@ models under `Sources/AppServerClient/Models/TypeOverrides`.
 
 ## Compatibility
 
-Release `0.178.0` is generated from the experimental app-server schema exposed
-by the stable public Codex tag `rust-v0.178.0`. App-server experimental APIs can
+Release `0.179.0` is generated from the experimental app-server schema exposed
+by the stable public Codex tag `rust-v0.179.0`. App-server experimental APIs can
 change between Codex releases, so matching these versions is recommended.
 
 ### Deprecated compatibility APIs
@@ -113,7 +113,7 @@ Gateway OAuth login accepts a config-server `target` only on the dedicated
 includes the startup handoff payload model; its normal stdio connection does
 not orchestrate that separate startup flow.
 
-In `0.178.0`, answer dynamic tool calls with `DynamicToolCallResult`: content
+In `0.179.0`, answer dynamic tool calls with `DynamicToolCallResult`: content
 items, structured JSON (including null), or an error message. Exactly one
 representation is allowed, and errors encode `success: false`. The historical
 `DynamicToolCallResponse` name aliases the content-items payload, and the result
@@ -177,6 +177,15 @@ through `receipt.publication`; `hasMcp` and `scheduleSuggestion` use
 Workspace sessions can report access, deactivation, and FedRAMP compliance;
 hooks can include workspace roots, and error codes add `gatewaySpendLimitExceeded`.
 
+Release `0.179.0` adds experimental `isolatedDynamicTools` to `thread/start`.
+Supply explicit `baseInstructions` and `developerInstructions`; the response
+reports whether the host applied the isolated startup policy. Managed
+requirements can include ordered `workspaceAnnouncements`, each with an `id`
+and `message` plus optional `title` and `buttonLabel`. Missing or null lists
+mean no announcements, and missing presentation labels use client defaults.
+A sandbox retry can request a new approval for the same `itemId` with a distinct
+`approvalId`; route and answer each callback independently.
+
 ## Requirements
 
 Starting in `0.167.0`, audio user inputs and input-audio content can carry a
@@ -189,7 +198,7 @@ Approval switches must handle `humanCommand`; only opt into
 one-time decisions.
 
 - Swift 6.2 or newer.
-- Codex `0.178.0` must be available on `PATH` for the stdio connection and smoke
+- Codex `0.179.0` must be available on `PATH` for the stdio connection and smoke
   executable.
 - `codex app-server` must be supported by the installed Codex CLI.
 
@@ -241,7 +250,7 @@ Prefer the matching tagged release:
 dependencies: [
     .package(
         url: "https://github.com/gonzalolarralde/swift-appserver-client.git",
-        exact: "0.178.0"
+        exact: "0.179.0"
     ),
 ],
 ```
@@ -433,5 +442,5 @@ swift build --target AppServerClient
 - Requests whose protocol `params` are null support `send(request:)` without a
   `with:` argument.
 - The generated `multiAgentMode` fields are retained for wire compatibility,
-  but Codex `0.178.0` ignores them and derives proactive delegation from Ultra
+  but Codex `0.179.0` ignores them and derives proactive delegation from Ultra
   reasoning effort.
