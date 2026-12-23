@@ -20,6 +20,7 @@ class SharedResponseMappingTests(unittest.TestCase):
             ("ClientRequestModelProviderDefaultSetRequest", "ConfigWriteResponse"),
             ("ClientRequestThreadImagesReadRequest", "ThreadImageReadResponse"),
             ("ClientRequestAccountSessionAddRequest", "AccountSessionsAddResponse"),
+            ("ClientRequestAccountOrganizationMessagesDismissRequest", "DismissOrganizationMessageResponse"),
         ):
             with self.subTest(component=component):
                 introspector = SchemaIntrospector({"components": {"schemas": {response: {}}}})
@@ -30,6 +31,19 @@ class SharedResponseMappingTests(unittest.TestCase):
 
 
 class MultiTypeSchemaTests(unittest.TestCase):
+    def test_fixed_tuple_keeps_positions_with_a_single_openapi_item_schema(self):
+        positions = [{"type": "string"}, {"type": "boolean"}, {"type": "boolean"}]
+        schema = {"type": "array", "items": positions, "minItems": 3, "maxItems": 3}
+        self.assertEqual(
+            Bundler(Path(__file__)).normalize_schema(schema, base_path=Path(__file__)),
+            {**schema, "items": {"anyOf": positions[:2]}, "x-prefixItems": positions},
+        )
+
+    def test_open_ended_tuples_do_not_silently_lose_tail_constraints(self):
+        schema = {"type": "array", "items": [{"type": "string"}], "additionalItems": {"type": "boolean"}}
+        with self.assertRaisesRegex(ValueError, "fixed-length tuple"):
+            Bundler(Path(__file__)).normalize_schema(schema, base_path=Path(__file__))
+
     def test_disjoint_types_become_openapi_union(self):
         bundler = Bundler(Path(__file__))
         self.assertEqual(

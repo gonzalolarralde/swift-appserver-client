@@ -22,8 +22,8 @@ models under `Sources/AppServerClient/Models/TypeOverrides`.
 
 ## Compatibility
 
-Release `0.179.0` is generated from the experimental app-server schema exposed
-by the stable public Codex tag `rust-v0.179.0`. App-server experimental APIs can
+Release `0.180.0` is generated from the experimental app-server schema exposed
+by the stable public Codex tag `rust-v0.180.0`. App-server experimental APIs can
 change between Codex releases, so matching these versions is recommended.
 
 ### Deprecated compatibility APIs
@@ -100,9 +100,8 @@ of `chunk` or `sessionEnd`. Handle this new Swift case; the deprecated
 `sessionEndInputSaved` payload remains available for historical data. Bedrock
 setup and login can select `amazon-bedrock-runtime` with optional `providerId`;
 omitting it keeps the server's Mantle default. Model discovery reports Daybreak
-availability, thread creation can request a propagation opt-out, and sampling
-can override the model. Spend-limit errors distinguish API-key, project, and
-organization scopes.
+availability and sampling can override the model. Spend-limit errors
+distinguish API-key, project, and organization scopes.
 
 Release `0.173.0` adds `fs/getMetadata.sizeBytes` as `UInt64?` and hook `onFailure`
 policies. `ThreadGuardianReviewResponse.assessment` is now required; supply it
@@ -113,8 +112,8 @@ Gateway OAuth login accepts a config-server `target` only on the dedicated
 includes the startup handoff payload model; its normal stdio connection does
 not orchestrate that separate startup flow.
 
-In `0.179.0`, answer dynamic tool calls with `DynamicToolCallResult`: content
-items, structured JSON (including null), or an error message. Exactly one
+In `0.180.0`, use `DynamicToolCallResult` to answer a dynamic tool call with
+content items, structured JSON (including null), or an error message. Exactly one
 representation is allowed, and errors encode `success: false`. The historical
 `DynamicToolCallResponse` name aliases the content-items payload, and the result
 type keeps its `init(contentItems:success:)` initializer. Use structured results
@@ -186,6 +185,22 @@ mean no announcements, and missing presentation labels use client defaults.
 A sandbox retry can request a new approval for the same `itemId` with a distinct
 `approvalId`; route and answer each callback independently.
 
+In `0.180.0`, `thread/start` ignores `daybreakProgramPropagationEnrolled` and
+uses the configured propagation setting. The field remains available on the
+wire for older clients and servers.
+
+`experimentalFeature/list` can filter by `names` before pagination. With
+`compact: true`, `data` is empty. Read `states ?? []` in order and handle both
+`.compact(name:stage:enabled:defaultEnabled:)` and `.full` records. The latter
+preserve display text. Ordinary pages still use `data`.
+
+Handle the new `.accountOrganizationMessagesDismiss` case in exhaustive
+client request switches. When `account/workspaceMessages/read` returns
+`gateway`, pass its `scopeId` and the selected `messageId` to
+`account/organizationMessages/dismiss`. Dismissal is local to `CODEX_HOME`.
+Agent messages may include a `fileEnvironment` describing the originating
+machine. Paths and tool output classifications grant no access or authority.
+
 ## Requirements
 
 Starting in `0.167.0`, audio user inputs and input-audio content can carry a
@@ -198,7 +213,7 @@ Approval switches must handle `humanCommand`; only opt into
 one-time decisions.
 
 - Swift 6.2 or newer.
-- Codex `0.179.0` must be available on `PATH` for the stdio connection and smoke
+- Codex `0.180.0` must be available on `PATH` for the stdio connection and smoke
   executable.
 - `codex app-server` must be supported by the installed Codex CLI.
 
@@ -250,7 +265,7 @@ Prefer the matching tagged release:
 dependencies: [
     .package(
         url: "https://github.com/gonzalolarralde/swift-appserver-client.git",
-        exact: "0.179.0"
+        exact: "0.180.0"
     ),
 ],
 ```
@@ -442,5 +457,5 @@ swift build --target AppServerClient
 - Requests whose protocol `params` are null support `send(request:)` without a
   `with:` argument.
 - The generated `multiAgentMode` fields are retained for wire compatibility,
-  but Codex `0.179.0` ignores them and derives proactive delegation from Ultra
+  but Codex `0.180.0` ignores them and derives proactive delegation from Ultra
   reasoning effort.

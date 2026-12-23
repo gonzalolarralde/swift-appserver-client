@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.180.0 — 2026-12-23
+
+- Verified all 501 experimental schema files exported by official
+  `@openai/codex@0.180.0` byte-for-byte against clean public tag
+  `rust-v0.180.0`, peeled commit `cc8ab2ea5654c15673ca3095fee461c88429a0c3`.
+  Relative to `0.179.0`, two files were added, 34 changed and none were removed.
+- Added `account/organizationMessages/dismiss` and its Swift response mapping.
+  Update exhaustive client request switches for `.accountOrganizationMessagesDismiss`.
+  Workspace messages can report a gateway scope and dismissed message ID.
+  Dismissal is local to `CODEX_HOME`. No RPC was removed.
+- Added `names` filtering and compact pages to `experimentalFeature/list`.
+  The OpenAPI bundler now preserves fixed tuple positions in `x-prefixItems`.
+  The Swift `ExperimentalFeatureState` codec enforces four ordered fields for
+  compact rows and preserves full feature records with display text.
+- Agent messages can report their originating file environment. Tool outputs
+  can carry a display `kind`, and history can flag steering with `isSteer`.
+  Config reads can omit origins, managed OpenTelemetry settings can include
+  resource attributes, and feedback uploads can request model data sharing.
+  `thread/start` now ignores the Daybreak propagation field and follows the
+  configured setting. No existing wire fields were removed or made required.
+- Passed idempotent generation, 12 generator tests, the Swift library build,
+  all 92 Swift tests, diff checks and exact source-bundle verification.
+  `Package.resolved` is unchanged. Exact CLI smoke passed initialization,
+  authenticated account, usage and an empty thread list. Temporary credentials
+  were removed. A separate Swift probe matched 97 compact and three full rows
+  to the ordinary catalog and verified filtering and `excludeOrigins`.
+  Turn listing, live dismissals and feedback uploads were not exercised.
+
 ## 0.179.0 — 2026-12-18
 
 - Verified all 499 experimental schema files exported by official

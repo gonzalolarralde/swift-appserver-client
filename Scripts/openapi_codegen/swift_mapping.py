@@ -29,6 +29,7 @@ RESPONSE_OVERRIDES = {
     "ClientRequestAccountRateLimitResetCreditConsumeRequest": "ConsumeAccountRateLimitResetCreditResponse",
     "ClientRequestAccountUsageReadRequest": "GetAccountTokenUsageResponse",
     "ClientRequestAccountWorkspaceMessagesReadRequest": "GetWorkspaceMessagesResponse",
+    "ClientRequestAccountOrganizationMessagesDismissRequest": "DismissOrganizationMessageResponse",
     "ClientRequestAccountSendAddCreditsNudgeEmailRequest": "SendAddCreditsNudgeEmailResponse",
     "ClientRequestAccountBedrockDiscoverRequest": "BedrockDiscoverResponse",
     "ClientRequestAccountBedrockSetupRequest": "BedrockSetupResponse",

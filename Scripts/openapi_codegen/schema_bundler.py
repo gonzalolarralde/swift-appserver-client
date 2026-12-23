@@ -187,6 +187,18 @@ class Bundler:
                     if isinstance(child, bool)
                     else self.normalize_schema(child, base_path=base_path)
                 )
+            elif key == "items" and isinstance(child, list):
+                # OpenAPI 3.0 requires a single item schema. Preserve positional
+                # information for fixed tuples and enforce it in the Swift codec.
+                if not child or value.get("minItems") != len(child) or value.get("maxItems") != len(child):
+                    raise ValueError("Only fixed-length tuple schemas are supported")
+                positions = [self.normalize_schema(item, base_path=base_path) for item in child]
+                alternatives = []
+                for position in positions:
+                    if position not in alternatives:
+                        alternatives.append(position)
+                output[key] = {"anyOf": alternatives} if len(alternatives) > 1 else alternatives[0]
+                output["x-prefixItems"] = positions
             elif key in SCHEMA_VALUE_KEYS:
                 output[key] = self.normalize_schema(child, base_path=base_path)
             else:

@@ -175,6 +175,7 @@ public extension AppServerModels.ClientRequest {
     typealias AccountVoiceSettingsRead = Components.Schemas.ClientRequestAccountVoiceSettingsReadRequest
     typealias AccountVoiceSettingsWrite = Components.Schemas.ClientRequestAccountVoiceSettingsWriteRequest
     typealias AccountWorkspaceMessagesRead = Components.Schemas.ClientRequestAccountWorkspaceMessagesReadRequest
+    typealias AccountOrganizationMessagesDismiss = Components.Schemas.ClientRequestAccountOrganizationMessagesDismissRequest
     typealias AccountSendAddCreditsNudgeEmail = Components.Schemas.ClientRequestAccountSendAddCreditsNudgeEmailRequest
     typealias FeedbackUpload = Components.Schemas.ClientRequestFeedbackUploadRequest
     typealias FeedbackSave = Components.Schemas.ClientRequestFeedbackSaveRequest
@@ -375,6 +376,7 @@ public extension AppServerModels.ClientRequest {
         public typealias AccountVoiceSettingsRead = Components.Schemas.AccountVoiceSettingsReadResponse
         public typealias AccountVoiceSettingsWrite = Components.Schemas.AccountVoiceSettingsWriteResponse
         public typealias AccountWorkspaceMessagesRead = Components.Schemas.GetWorkspaceMessagesResponse
+        public typealias AccountOrganizationMessagesDismiss = Components.Schemas.DismissOrganizationMessageResponse
         public typealias AccountSendAddCreditsNudgeEmail = Components.Schemas.SendAddCreditsNudgeEmailResponse
         public typealias FeedbackUpload = Components.Schemas.FeedbackUploadResponse
         public typealias FeedbackSave = Components.Schemas.FeedbackSaveResponse
@@ -577,6 +579,7 @@ public extension AppServerModels.ClientRequest {
         case let .accountVoiceSettingsRead(value): value
         case let .accountVoiceSettingsWrite(value): value
         case let .accountWorkspaceMessagesRead(value): value
+        case let .accountOrganizationMessagesDismiss(value): value
         case let .accountSendAddCreditsNudgeEmail(value): value
         case let .feedbackUpload(value): value
         case let .feedbackSave(value): value
@@ -1979,6 +1982,14 @@ extension Components.Schemas.ClientRequestAccountWorkspaceMessagesReadRequest: C
     public typealias Response = AppServerModels.ClientRequest.Response.AccountWorkspaceMessagesRead
     public static func build(id: Components.Schemas.RequestId, params: Params) -> AppServerModels.ClientRequest {
         .accountWorkspaceMessagesRead(.init(id: id, method: .allCases.first!, params: params))
+    }
+}
+
+extension Components.Schemas.ClientRequestAccountOrganizationMessagesDismissRequest: ClientRequestable {
+    public typealias Params = Components.Schemas.DismissOrganizationMessageParams
+    public typealias Response = AppServerModels.ClientRequest.Response.AccountOrganizationMessagesDismiss
+    public static func build(id: Components.Schemas.RequestId, params: Params) -> AppServerModels.ClientRequest {
+        .accountOrganizationMessagesDismiss(.init(id: id, method: .allCases.first!, params: params))
     }
 }
 
